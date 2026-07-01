@@ -1,10 +1,10 @@
-describe('@flow装饰器', () => {
+describe('@controller装饰器', () => {
     let cocoMvc;
     let Application;
     let application;
     let component;
-    let Flow;
-    let flow;
+    let Controller;
+    let controller;
     let consoleErrorSpy;
     beforeEach(async () => {
         consoleErrorSpy = jest.spyOn(console, 'error');
@@ -12,9 +12,9 @@ describe('@flow装饰器', () => {
         jest.resetModules();
         cocoMvc = await import('@cocojs/mvc');
         Application = cocoMvc.Application;
-        Flow = cocoMvc.Flow;
+        Controller = cocoMvc.Controller;
         component = cocoMvc.component;
-        flow = cocoMvc.flow;
+        controller = cocoMvc.controller;
         application = new Application();
         cocoMvc.registerMvcApi(application);
     });
@@ -26,16 +26,16 @@ describe('@flow装饰器', () => {
         consoleErrorSpy.mockRestore();
     });
 
-    test('支持通过id获取Effect类', () => {
+    test('支持通过id获取Controller类', () => {
         application.start();
-        const cls = application.getMetaClassById('Flow');
-        expect(cls).toBe(Flow);
+        const cls = application.getMetaClassById('Controller');
+        expect(cls).toBe(Controller);
     });
 
-    test('@flow装饰器不能装饰在字段上', () => {
+    test('@controller装饰器不能装饰在字段上', () => {
         @component()
         class Button {
-            @flow('field')
+            @controller('field')
             field: string;
         }
 
@@ -44,15 +44,15 @@ describe('@flow装饰器', () => {
             'CO10005：%s 类 %s 字段上field装饰器 %s 只能用于装饰%s',
             'Button',
             'field',
-            '@flow',
+            '@controller',
             'class'
         );
     });
 
-    test('@flow装饰器不能装饰在method上', () => {
+    test('@controller装饰器不能装饰在method上', () => {
         @component()
         class Button {
-            @flow('field')
+            @controller('field')
             getName() {}
         }
 
@@ -61,7 +61,7 @@ describe('@flow装饰器', () => {
             'CO10006：%s 类 %s 方法上method装饰器 %s 只能用于装饰%s',
             'Button',
             'getName',
-            '@flow',
+            '@controller',
             'class'
         );
     });

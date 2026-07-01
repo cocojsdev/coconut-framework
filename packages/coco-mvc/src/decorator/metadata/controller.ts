@@ -6,6 +6,6 @@ import { Metadata, component, SCOPE, scope, target, Target } from 'coco-ioc-cont
 @target([Target.Type.Class])
 @component()
 @scope(SCOPE.Prototype)
-class Flow extends Metadata {}
+class Controller extends Metadata {}
 
-export default Flow;
+export default Controller;

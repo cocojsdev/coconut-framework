@@ -9,11 +9,11 @@ importers:
   .:
     devDependencies:
       '@cocojs/cli':
-        specifier: file:../../cocojs-cli-0.1.0-beta.25.tgz
-        version: file:../../cocojs-cli-0.1.0-beta.25.tgz(@babel/core@7.29.0)(tslib@2.8.1)(webpack@5.106.1)
+        specifier: file:../../../../cocojs-cli-0.1.0-beta.26.tgz
+        version: file:../../../../cocojs-cli-0.1.0-beta.26.tgz(@babel/core@7.29.0)(tslib@2.8.1)(webpack@5.106.1)
       '@cocojs/mvc':
-        specifier: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.13.tgz
-        version: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.13.tgz
+        specifier: file:../../../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz
+        version: file:../../../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz
       typescript:
         specifier: 5.3.3
         version: 5.3.3
@@ -149,17 +149,17 @@ packages:
   '@cocojs/bundle-webpack@0.0.1-beta.10':
     resolution: {integrity: sha512-b1NTOC3MDpcBSvZ5xSiEQelCl1qWxvKePM7P5y8MBP3X2avrsVuGR8KjLdrYhlBYeNKihcLT7D27nGK2YHN81g==}
 
-  '@cocojs/cli@file:../../cocojs-cli-0.1.0-beta.25.tgz':
-    resolution: {integrity: sha512-QXKV4GpC4Zk7GKsqc0sshZ/GAdy37a8ATg45/J0QCP4goMviVOOue2k0PL8XZW0IEzzuG9ZBQc7WTbbEt16/XA==, tarball: file:../../cocojs-cli-0.1.0-beta.25.tgz}
-    version: 0.1.0-beta.25
+  '@cocojs/cli@file:../../../../cocojs-cli-0.1.0-beta.26.tgz':
+    resolution: {integrity: sha512-L2VQTpBOzX29DMchs2z4FBqmtAzUdFZpjPsMkLuw3gS3aoHYI+AUmF/Fha9GZZjU6JuPDp9rW4Q0WgrmrY0pIA==, tarball: file:../../../../cocojs-cli-0.1.0-beta.26.tgz}
+    version: 0.1.0-beta.26
     hasBin: true
 
   '@cocojs/compiler@0.1.0-beta.202601082203':
     resolution: {integrity: sha512-2Mm/kIIr4hfGNfK56kvDNThb7vpwB4M4K34u00FEpY48Q4jmR3qd5WkjZ8qbAI00FrDDfWdNoaCJFOMV761TnA==}
 
-  '@cocojs/mvc@file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.13.tgz':
-    resolution: {integrity: sha512-T5XA/C1dmc+mjQ1zrNu9gPaXvudCMlCeWCYdldTboBmTo9zhATpHQkD+n4CozWlQdG914mNgFs/X0m3QSVqiVA==, tarball: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.13.tgz}
-    version: 0.1.0-beta.13
+  '@cocojs/mvc@file:../../../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz':
+    resolution: {integrity: sha512-AUnfSbzfZqmF5erUNiZ7MT3EGyVGVEMRXScoBnccxZcZmLIEr7kWgl9wiV32GKzygVnMeOIWmLLjXeCR9+gkMQ==, tarball: file:../../../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz}
+    version: 0.1.0-beta.14
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1991,7 +1991,7 @@ snapshots:
       - utf-8-validate
       - webpack-cli
 
-  '@cocojs/cli@file:../../cocojs-cli-0.1.0-beta.25.tgz(@babel/core@7.29.0)(tslib@2.8.1)(webpack@5.106.1)':
+  '@cocojs/cli@file:../../../../cocojs-cli-0.1.0-beta.26.tgz(@babel/core@7.29.0)(tslib@2.8.1)(webpack@5.106.1)':
     dependencies:
       '@cocojs/bundle-rollup': 0.0.1-beta.12(@babel/core@7.29.0)
       '@cocojs/bundle-webpack': 0.0.1-beta.10(@babel/core@7.29.0)(tslib@2.8.1)
@@ -2017,7 +2017,7 @@ snapshots:
     dependencies:
       typescript: 5.3.3
 
-  '@cocojs/mvc@file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.13.tgz': {}
+  '@cocojs/mvc@file:../../../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
