@@ -41,6 +41,25 @@ describe('@autowired装饰器', () => {
         expect(output).toContain(`@autowired(Service)`);
     });
 
+    it('字段类型是自身，则设置自身为装饰器参数', () => {
+        const result = compileTs({
+            'index.ts': `
+            function log(): ClassDecorator {
+                return () => {};
+            }
+
+            @log()
+            class Button {
+                @autowired()
+                button: Button;
+            }
+        `,
+        });
+
+        const output = Object.values(result).join('\n');
+        expect(output).toContain(`@autowired(Button)`);
+    });
+
     it('没有类型', () => {
         const result = compileTs({
             'index.ts': `

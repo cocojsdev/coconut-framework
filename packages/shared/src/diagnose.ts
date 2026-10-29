@@ -49,7 +49,7 @@ const DiagnoseCodeMsg = {
     [DiagnoseCode.CO10010]: `实例化组件失败，%s 类存在多个子类 %s，@qualifier装饰器指定了一个不存在的子类id: %s`,
     [DiagnoseCode.CO10011]: `实例化组件失败，%s 类不是ioc组件`,
     [DiagnoseCode.CO10012]: `%s 类 %s 字段不能使用autowired注入自身，字段置为undefined`,
-    [DiagnoseCode.CO10013]: `实例化组件失败，%s 类的构造函数的依赖 %s 类也没有完全初始化，可能是循环依赖了？`,
+    [DiagnoseCode.CO10013]: `实例化组件失败，存在循环依赖: %s`,
     [DiagnoseCode.CO10014]: `元数据类 %s 创建了不止一个装饰器，每个元数据类只能创建一个对应的装饰器。`,
     [DiagnoseCode.CO10015]: `元数据类 %s 本身存在id属性，且不能被修改。`,
     [DiagnoseCode.CO10016]: `元数据类 %s 没有id属性或者id属性不是字符串，忘记调用assignMetadataId方法？`,

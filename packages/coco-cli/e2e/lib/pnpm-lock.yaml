@@ -199,7 +199,7 @@ packages:
     resolution: {integrity: sha512-2Mm/kIIr4hfGNfK56kvDNThb7vpwB4M4K34u00FEpY48Q4jmR3qd5WkjZ8qbAI00FrDDfWdNoaCJFOMV761TnA==}
 
   '@cocojs/mvc@file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz':
-    resolution: {integrity: sha512-AUnfSbzfZqmF5erUNiZ7MT3EGyVGVEMRXScoBnccxZcZmLIEr7kWgl9wiV32GKzygVnMeOIWmLLjXeCR9+gkMQ==, tarball: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz}
+    resolution: {integrity: sha512-sFmauXb8LWp3otA8BsAXJor+An3W4itiJb7Ejmmi7NbRozduX/H2uNVtBOkaivB2iz9WjLKTha0ezpfgrGlzJg==, tarball: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz}
     version: 0.1.0-beta.14
 
   '@jridgewell/gen-mapping@0.3.13':

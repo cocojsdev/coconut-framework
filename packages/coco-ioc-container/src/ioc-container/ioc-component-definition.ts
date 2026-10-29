@@ -1,5 +1,6 @@
 import { isDescendantOf, uppercaseFirstLetter } from '../share/util';
 import { createDiagnose, DiagnoseCode, stringifyDiagnose } from 'shared';
+import type Application from '../application';
 
 /**
  * 所有被扫描的规范的组件
@@ -71,12 +72,13 @@ class IocComponentDefinition {
     }
 
     /**
-     * 获取真正会实例化的类定义
+     * 解析组件实际需要实例化的类。
+     * 没有子类时返回自身，只有一个子类时返回该子类，多个子类时抛出异常。
      * @param ClsOrId 想要实例化的类或类id
      * @param qualifier 如果存在多个后端类，需要通过qualifier指定具体的类id
      * @returns 真正会实例化的类定义
      */
-    getInstantiateDefinition(ClsOrId: Class<any> | Id, qualifier?: string) {
+    resolve(ClsOrId: Class<any> | Id, qualifier?: string) {
         const definition = this.getDefinition(ClsOrId);
         if (!definition) {
             const diagnose = createDiagnose(DiagnoseCode.CO10011, typeof ClsOrId === 'string' ? ClsOrId : ClsOrId.name);

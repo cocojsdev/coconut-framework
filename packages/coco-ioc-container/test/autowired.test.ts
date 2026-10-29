@@ -90,7 +90,10 @@ describe('autowired', () => {
         expect(userInfo1.button).not.toBe(userInfo2.button);
     });
 
-    test('如果通过autowired装饰器注入自己，则注入undefined', () => {
+    // Coco 将 @autowired() 转为 @autowired(Button)，但 Babel 在 Button 类完成赋值前求值该参数。
+    // 装饰器实际收到 undefined；实例化时只会注入 undefined，不会触发 CO10012。
+    // TODO(coco-compiler): 识别字段类型引用所属类的自注入，并在编译阶段给出错误或警告。
+    test('autowired 自引用在类声明时为 undefined，不触发 CO10012', () => {
         @component()
         class Button {
             @autowired()
@@ -99,6 +102,7 @@ describe('autowired', () => {
         application.start();
         const button = application.getComponent(Button);
         expect(button.button).toBe(undefined);
+        expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
     test('没有定义的组件，能正常解析，但运行是报错：ReferenceError: Xxx is not defined', () => {

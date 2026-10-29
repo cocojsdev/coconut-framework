@@ -6,6 +6,7 @@ function isAutowiredDecorator(decorator: ts.Decorator): decorator is ts.Decorato
 }
 
 function updateAutowiredDecorator(member: ts.ClassElement, markUpdate: (identifier: ts.Identifier) => void) {
+    // TODO: 传入所属类信息；字段类型为自身时应在编译阶段直接报错，避免后续 decorators 转换将其解析为 undefined。
     if (!ts.isPropertyDeclaration(member)) {
         return member;
     }
