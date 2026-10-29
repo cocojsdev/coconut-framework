@@ -26,10 +26,10 @@
 /**
  * autowired
  * 1. 只能用在field上，且只能装饰一次
- * 2. TODO: 只能在view及其复合装饰器组件内部、controller及其复合装饰器组件内部、api装饰器组件内部
+ * 2. TODO: 只能在view及其复合装饰器组件内部、service及其复合装饰器组件内部、api装饰器组件内部
  * 3. 自动注入收到分层概念的约束，具体如下：
- *   3.1 view及其复合装饰器内部：controller及其复合装饰器组件, global-data, store, route, router，util及其复合装饰器组件
- *   3.2 controller及其复合装饰器内部：util及其复合装饰器组件
+ *   3.1 view及其复合装饰器内部：service及其复合装饰器组件, global-data, store, route, router，util及其复合装饰器组件
+ *   3.2 service及其复合装饰器内部：util及其复合装饰器组件
  *   3.3 util及其复合装饰器内部：util以及复合装饰器组件
  */
 /**
@@ -105,7 +105,7 @@
  * 2. 只能在有view装饰器或者view复合装饰器组件上使用
  */
 /**
- * controller
+ * service
  * 1. 只能用在class上，且只能装饰一次
  * 2. 不能和其他component复合装饰器同时使用
  */
@@ -137,7 +137,7 @@
       page: {},
       layout: {},
     },
-    controller: {},
+    service: {},
     "global-data": {},
     store: {},
     render: {},

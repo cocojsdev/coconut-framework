@@ -1,10 +1,10 @@
-describe('@controller装饰器', () => {
+describe('@service装饰器', () => {
     let cocoMvc;
     let Application;
     let application;
     let component;
-    let Controller;
-    let controller;
+    let Service;
+    let service;
     let consoleErrorSpy;
     beforeEach(async () => {
         consoleErrorSpy = jest.spyOn(console, 'error');
@@ -12,9 +12,9 @@ describe('@controller装饰器', () => {
         jest.resetModules();
         cocoMvc = await import('@cocojs/mvc');
         Application = cocoMvc.Application;
-        Controller = cocoMvc.Controller;
+        Service = cocoMvc.Service;
         component = cocoMvc.component;
-        controller = cocoMvc.controller;
+        service = cocoMvc.service;
         application = new Application();
         cocoMvc.registerMvcApi(application);
     });
@@ -26,16 +26,16 @@ describe('@controller装饰器', () => {
         consoleErrorSpy.mockRestore();
     });
 
-    test('支持通过id获取Controller类', () => {
+    test('支持通过id获取Service类', () => {
         application.start();
-        const cls = application.getMetaClassById('Controller');
-        expect(cls).toBe(Controller);
+        const cls = application.getMetaClassById('Service');
+        expect(cls).toBe(Service);
     });
 
-    test('@controller装饰器不能装饰在字段上', () => {
+    test('@service装饰器不能装饰在字段上', () => {
         @component()
         class Button {
-            @controller('field')
+            @service('field')
             field: string;
         }
 
@@ -44,15 +44,15 @@ describe('@controller装饰器', () => {
             'CO10005：%s 类 %s 字段上field装饰器 %s 只能用于装饰%s',
             'Button',
             'field',
-            '@controller',
+            '@service',
             'class'
         );
     });
 
-    test('@controller装饰器不能装饰在method上', () => {
+    test('@service装饰器不能装饰在method上', () => {
         @component()
         class Button {
-            @controller('field')
+            @service('field')
             getName() {}
         }
 
@@ -61,7 +61,7 @@ describe('@controller装饰器', () => {
             'CO10006：%s 类 %s 方法上method装饰器 %s 只能用于装饰%s',
             'Button',
             'getName',
-            '@controller',
+            '@service',
             'class'
         );
     });

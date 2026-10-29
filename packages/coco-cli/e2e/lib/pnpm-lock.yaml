@@ -191,7 +191,7 @@ packages:
     resolution: {integrity: sha512-b1NTOC3MDpcBSvZ5xSiEQelCl1qWxvKePM7P5y8MBP3X2avrsVuGR8KjLdrYhlBYeNKihcLT7D27nGK2YHN81g==}
 
   '@cocojs/cli@file:../../cocojs-cli-0.1.0-beta.26.tgz':
-    resolution: {integrity: sha512-L2VQTpBOzX29DMchs2z4FBqmtAzUdFZpjPsMkLuw3gS3aoHYI+AUmF/Fha9GZZjU6JuPDp9rW4Q0WgrmrY0pIA==, tarball: file:../../cocojs-cli-0.1.0-beta.26.tgz}
+    resolution: {integrity: sha512-U1AJIZ0lqUsj6TSbIiqK0h+M8bSb+k9EYxb7eqlL8ednh/VyEMHyhfmS2yyT0f4KHMN5wLtG9O4Nv5KFWgsGxA==, tarball: file:../../cocojs-cli-0.1.0-beta.26.tgz}
     version: 0.1.0-beta.26
     hasBin: true
 
@@ -199,7 +199,7 @@ packages:
     resolution: {integrity: sha512-2Mm/kIIr4hfGNfK56kvDNThb7vpwB4M4K34u00FEpY48Q4jmR3qd5WkjZ8qbAI00FrDDfWdNoaCJFOMV761TnA==}
 
   '@cocojs/mvc@file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz':
-    resolution: {integrity: sha512-sFmauXb8LWp3otA8BsAXJor+An3W4itiJb7Ejmmi7NbRozduX/H2uNVtBOkaivB2iz9WjLKTha0ezpfgrGlzJg==, tarball: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz}
+    resolution: {integrity: sha512-b6l0qI2NAJsAqGvdulyZ3sDTV6V04y6D29nMbFM+E6cWB//0o+96xGu3ORfS+jf0juciXgx+R0lZNjwObWGjwQ==, tarball: file:../../../coco-mvc/cocojs-mvc-0.1.0-beta.14.tgz}
     version: 0.1.0-beta.14
 
   '@jridgewell/gen-mapping@0.3.13':
