@@ -1257,7 +1257,7 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
         });
     });
 
-    describe('六、子类替换后父类依赖的处理', () => {
+    describe('六、继承祖先类的依赖注入', () => {
         test('父类字段参与注入，但 B 引用尚未声明的 Parent 时得到 undefined', () => {
             @component()
             class B {

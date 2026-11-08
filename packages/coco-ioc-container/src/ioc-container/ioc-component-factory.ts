@@ -90,8 +90,14 @@ class IocComponentFactory {
     }
 
     getComponents(application: Application, userOption: ConstructOption) {
+        /**
+         * TODO: dependencyGraph 在 getComponents 内部创建，getComponents 一旦重入（如 init 内再次 getComponent），
+         * 就会拿到另一张图、丢失外层创建链路，循环依赖检查因此失效。
+         * 解决方向二选一：
+         * 1. 约束 getComponents 只能顺序调用；
+         * 2. 把 dependencyGraph 提升为唯一实例供重入共享。
+         */
         const dependencyGraph = new DependencyGraph();
-        const targetClsInstanceMap = new Map<Class<any>, any>(); // 想要实例化的类与实例的映射关系
         const newCreateInstance: any[] = []; // 新建实例和对应的实例化类
         const newSingletonInstances: Map<Class<any>, any> = new Map(); // 新增的单例，最后要合并到singletonInstances
         const instantiateProcessStage = new Map<Class<any>, InstantiateStage>();
@@ -137,12 +143,6 @@ class IocComponentFactory {
                 } else if (newSingletonInstances.has(instantiateDefinition.cls)) {
                     return newSingletonInstances.get(instantiateDefinition.cls);
                 }
-            } else {
-                // prototype下
-                // TODO: 这里有问题，因为prototype模式下应该再次实例化，那么需要判断是否存在闭环
-                if (instantiateProcessStage.has(targetDefinition.cls)) {
-                    return targetClsInstanceMap.get(targetDefinition.cls);
-                }
             }
 
             dependencyGraph.addDependency(targetDefinition, instantiateDefinition, injectType);
@@ -180,7 +180,6 @@ class IocComponentFactory {
             if (instantiateDefinition.isSingleton) {
                 newSingletonInstances.set(instantiateDefinition.cls, instance);
             }
-            targetClsInstanceMap.set(targetDefinition.cls, instance);
 
             // 3. 递归实例化field注入
             const componentClasses: Class<any>[] = [instantiateDefinition.cls];
@@ -214,7 +213,7 @@ class IocComponentFactory {
                     instance[field] = undefined;
                     continue;
                 }
-                if (autowiredCls === instantiateDefinition.cls) {
+                if (instantiateDefinition.isSingleton && autowiredCls === instantiateDefinition.cls) {
                     // 检查自依赖：不能注入自己
                     // TODO: 如果autowiredCls是instantiateDefinition.cls的祖先类或者子孙类怎么办？
                     const diagnose = createDiagnose(DiagnoseCode.CO10012, instantiateDefinition.cls.name, field);
@@ -223,7 +222,11 @@ class IocComponentFactory {
                     continue;
                 }
                 const realAutowiredDef = application.iocComponentDefinition.resolve(autowiredCls, qualifier?.value);
-                if (realAutowiredDef.cls !== autowiredCls && realAutowiredDef.cls === instantiateDefinition.cls) {
+                if (
+                    instantiateDefinition.isSingleton &&
+                    realAutowiredDef.cls !== autowiredCls &&
+                    realAutowiredDef.cls === instantiateDefinition.cls
+                ) {
                     // 自身更好是注入类的唯一子类
                     const diagnose = createDiagnose(DiagnoseCode.CO10012, instantiateDefinition.cls.name, field);
                     printDiagnose(diagnose);

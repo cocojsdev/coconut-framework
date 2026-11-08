@@ -25,7 +25,10 @@ class DependencyGraph {
 
     addDependency(targetDefinition: IocComDef<any>, instantiateDefinition: IocComDef<any>, injectType?: InjectType) {
         // console.info('addDep', instantiateDefinition.cls.name);
-        if (this.creating.has(instantiateDefinition) && !this.earlyCreate.has(instantiateDefinition)) {
+        if (
+            this.creating.has(instantiateDefinition) &&
+            (!instantiateDefinition.isSingleton || !this.earlyCreate.has(instantiateDefinition))
+        ) {
             const fullStack = [
                 ...this.stack,
                 { targetDef: targetDefinition, instantiateDef: instantiateDefinition, injectType },
