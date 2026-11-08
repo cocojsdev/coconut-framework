@@ -1,3 +1,6 @@
 packages:
   - 'packages/*'
   - '!**/e2e/**'
+
+overrides:
+  cross-spawn: ^7.0.5

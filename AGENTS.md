@@ -12,7 +12,7 @@
 - 工具链包：`coco-cli`、`coco-compiler`、`coco-bundle-rollup`、`coco-bundle-webpack`。
 - React 派生包：`react`、`react-dom`、`react-reconciler`、`react-shared`。
 
-包管理器使用 `pnpm@10.20.0`。Node.js 使用 18 LTS 或更高版本。
+包管理器使用 `pnpm@12.18.0`。Node.js 使用 18 LTS 或更高版本。
 
 ## 仓库结构
 
