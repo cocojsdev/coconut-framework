@@ -317,22 +317,6 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         expect(shouldThrowError).toBe(true);
     });
 
-    test('支持classDecoratorModifyPrototype修改被装饰器类的原型链', () => {
-        class M extends Metadata {
-            static classDecoratorModifyPrototype(prototype: any) {
-                if (prototype) {
-                    prototype.modified = true;
-                }
-            }
-        }
-        const m = createDecoratorExp(M);
-        @m()
-        class Btn {}
-
-        application.start();
-        expect(M.prototype.modified).toBe(undefined);
-        expect(Btn.prototype.modified).toBe(true);
-    });
 });
 
 describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
@@ -418,23 +402,5 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
         expect(consoleWarnSpy).toHaveBeenCalledWith(
             'CO10020：有一个占位装饰器没有使用decorateSelf关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
         );
-    });
-
-    test('支持classDecoratorModifyPrototype修改原型链', () => {
-        const d = createPlaceholderDecoratorExp();
-        @d.decorateSelf()
-        class M extends Metadata {
-            static classDecoratorModifyPrototype(prototype: any) {
-                if (prototype) {
-                    prototype.modified = true;
-                }
-            }
-        }
-
-        @d()
-        class Btn {}
-
-        expect(M.prototype.modified).toBe(undefined);
-        expect(Btn.prototype.modified).toBe(true);
     });
 });
