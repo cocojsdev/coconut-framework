@@ -1,207 +1,3 @@
-describe('create-decorator-exp:createDecoratorExpFactory', () => {
-    let cocoMvc;
-    let createDecoratorExpFactory;
-    let KindClass;
-    let KindField;
-    let KindMethod;
-    let Application;
-    let application;
-
-    beforeEach(async () => {
-        cocoMvc = await import('@cocojs/mvc');
-        Application = cocoMvc.Application;
-        createDecoratorExpFactory = cocoMvc.createDecoratorExpFactory;
-        KindClass = cocoMvc.KindClass;
-        KindField = cocoMvc.KindField;
-        KindMethod = cocoMvc.KindMethod;
-        application = new Application();
-        cocoMvc.registerMvcApi(application);
-    });
-
-    afterEach(() => {
-        cocoMvc.cleanCache();
-        cocoMvc.unregisterMvcApi();
-        application.destructor();
-        jest.resetModules();
-    });
-
-    test('类装饰器，不需要实例化就拿到装饰器参数', () => {
-        const fn = jest.fn();
-        const create = createDecoratorExpFactory(fn);
-
-        class Meta {}
-        const m = create(false, Meta);
-        const param = 22;
-        @m(param)
-        class A {}
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta,
-            metadataKind: KindClass,
-            metadataParam: param,
-        });
-    });
-
-    test('类装饰器，实例化多次但不会再次调用记录装饰器参数的回调', () => {
-        const fn = jest.fn();
-        const createDE = createDecoratorExpFactory(fn);
-        class Meta1 {}
-        const m = createDE(false, Meta1);
-        const param = 22;
-        @m(param)
-        class A {}
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta1,
-            metadataKind: KindClass,
-            metadataParam: param,
-        });
-        // 多次实例化操作
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-    });
-
-    test('filed装饰器，需要实例化一次拿到装饰器参数', () => {
-        const fn = jest.fn();
-        const create = createDecoratorExpFactory(fn);
-
-        class Meta2 {}
-        const m = create(false, Meta2);
-        const param = 22;
-        class A {
-            @m(param)
-            f;
-        }
-        expect(fn).toHaveBeenCalledTimes(0);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta2,
-            metadataKind: KindField,
-            metadataParam: param,
-            field: 'f',
-        });
-    });
-
-    test('method装饰器，需要实例化一次拿到装饰器参数', () => {
-        const fn = jest.fn();
-        const create = createDecoratorExpFactory(fn);
-
-        class Meta3 {}
-        const m = create(false, Meta3);
-        const param = 22;
-        class A {
-            @m(param)
-            fn() {}
-        }
-        expect(fn).toHaveBeenCalledTimes(0);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta3,
-            metadataKind: KindMethod,
-            metadataParam: param,
-            field: 'fn',
-        });
-    });
-
-    test('filed装饰器，只有第一次实例化会记录装饰器参数，后续实例化都不会', () => {
-        const fn = jest.fn();
-        const create = createDecoratorExpFactory(fn);
-
-        class Meta4 {}
-        const m = create(false, Meta4);
-        const param = 22;
-        class A {
-            @m(param)
-            f;
-        }
-        expect(fn).toHaveBeenCalledTimes(0);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta4,
-            metadataKind: KindField,
-            metadataParam: param,
-            field: 'f',
-        });
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-    });
-
-    test('method装饰器，只有第一次实例化会记录装饰器参数，后续实例化都不会', () => {
-        const fn = jest.fn();
-        const create = createDecoratorExpFactory(fn);
-
-        class Meta5 {}
-        const m = create(false, Meta5);
-        const param = 22;
-        class A {
-            @m(param)
-            fn() {}
-        }
-        expect(fn).toHaveBeenCalledTimes(0);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        expect(fn).toHaveBeenCalledWith(false, A, {
-            metadataClass: Meta5,
-            metadataKind: KindMethod,
-            metadataParam: param,
-            field: 'fn',
-        });
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-        new A();
-        expect(fn).toHaveBeenCalledTimes(1);
-    });
-
-    test('不能装饰setter', () => {
-        let errorMsg = '';
-        try {
-            const fn = jest.fn();
-            const create = createDecoratorExpFactory(fn);
-
-            class Meta7 {}
-            const m = create(false, Meta7);
-
-            class A {
-                @m()
-                set s(v: number) {}
-            }
-        } catch (e) {
-            errorMsg = e.message;
-        }
-        expect(errorMsg).toBe('CO10019：框架暂不支持为 setter 添加装饰器。');
-    });
-
-    test('不能装饰accesscor', () => {
-        let errorMsg = '';
-        try {
-            const fn = jest.fn();
-            const create = createDecoratorExpFactory(fn);
-
-            class Meta8 {}
-            const m = create(false, Meta8);
-
-            class A {
-                @m()
-                accessor a = 22;
-            }
-        } catch (e) {
-            errorMsg = e.message;
-        }
-        expect(errorMsg).toBe('CO10019：框架暂不支持为 accessor 添加装饰器。');
-    });
-});
-
 describe('create-decorator-exp:createDecoratorExp', () => {
     let cocoMvc;
     let Metadata;
@@ -220,6 +16,8 @@ describe('create-decorator-exp:createDecoratorExp', () => {
     });
 
     afterEach(() => {
+        application.destructor();
+        cocoMvc.getRegistry().clear();
         cocoMvc.cleanCache();
         jest.resetModules();
     });
@@ -317,6 +115,16 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         expect(shouldThrowError).toBe(true);
     });
 
+    test('装饰器保留 AOT 形状，运行时执行直接报错', () => {
+        class M extends Metadata {}
+        const d = createDecoratorExp(M);
+
+        expect(d.$$metadataClass).toBe(M);
+        expect(d.$$isPlaceholderDecoratorExp).toBe(false);
+        expect(() => d()(class A {}, { kind: cocoMvc.KindClass })).toThrow(
+            '装饰器不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
+        );
+    });
 });
 
 describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
@@ -342,9 +150,10 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     });
 
     afterEach(() => {
+        application.destructor();
+        cocoMvc.getRegistry().clear();
         cocoMvc.cleanCache();
         cocoMvc.unregisterMvcApi();
-        application.destructor();
         jest.resetModules();
         consoleWarnSpy.mockRestore();
     });
@@ -381,6 +190,27 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
         application.start();
     });
 
+    test('placeholder 参数解析时合并 componentPostConstruct 选项', () => {
+        const component = cocoMvc.component;
+        const componentPostConstruct = jest.fn();
+        const d = createPlaceholderDecoratorExp({ componentPostConstruct });
+
+        @d.decorateSelf()
+        @target([Target.Type.Class])
+        class M extends Metadata {}
+
+        @component()
+        @d()
+        class Button {}
+
+        application.start();
+        const button = application.getComponent(Button);
+
+        expect(componentPostConstruct).toHaveBeenCalledTimes(1);
+        expect(componentPostConstruct).toHaveBeenCalledWith(expect.any(M), application);
+        expect(componentPostConstruct.mock.instances[0]).toBe(button);
+    });
+
     test('使用了placeholder装饰器，但是装饰器本身没有调用decorateSelf函数，直接报错', () => {
         let errorMsg = '';
         const d = createPlaceholderDecoratorExp();
@@ -396,11 +226,20 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     });
 
     test('没有使用placeholder装饰器，但是装饰器本身也没有调用decorateSelf函数，需要打印警告信息', () => {
-        const d = createPlaceholderDecoratorExp();
+        createPlaceholderDecoratorExp();
 
         application.start();
         expect(consoleWarnSpy).toHaveBeenCalledWith(
             'CO10020：有一个占位装饰器没有使用decorateSelf关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
+        );
+    });
+
+    test('decorateSelf 保留函数形状，运行时执行直接报错', () => {
+        const d = createPlaceholderDecoratorExp();
+
+        expect(typeof d.decorateSelf).toBe('function');
+        expect(() => d.decorateSelf()(class M extends Metadata {}, { kind: cocoMvc.KindClass })).toThrow(
+            'decorateSelf 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
         );
     });
 });

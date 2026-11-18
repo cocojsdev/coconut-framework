@@ -5,7 +5,7 @@
  */
 import Metadata, { instantiateMetadata } from './instantiate-one-metadata';
 import { KindClass, KindField, KindMethod, type Field, KindGetter } from '../create-decorator-exp';
-import { type Params } from '../create-decorator-exp/decorator-exp-param';
+import { type RuntimeDecoratorParams } from '../create-decorator-exp/runtime-decorator-params';
 import { createDiagnose, DiagnoseCode, printDiagnose, stringifyDiagnose } from 'shared';
 
 // 元数据子类的元数据
@@ -28,7 +28,7 @@ class MetadataRepository {
     private metaMetadataMap: Map<Class<Metadata>, MetaMetadata> = new Map();
     private bizMetadataMap: Map<Class<any>, BizMetadata> = new Map();
 
-    constructor(decoratorMap: Map<Class<any>, Params[]>) {
+    constructor(decoratorMap: Map<Class<any>, RuntimeDecoratorParams[]>) {
         for (const entity of decoratorMap.entries()) {
             const beDecoratedCls = entity[0];
             const list = entity[1];

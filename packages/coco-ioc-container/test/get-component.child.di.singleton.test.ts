@@ -79,9 +79,7 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
             );
         });
 
-        test('场景 3：子类构造函数的自身依赖在装饰器转换后为 undefined', () => {
-            let injectedChild: Child | undefined;
-
+        test('场景 3：子类构造函数的自身依赖保留真实引用并抛出循环依赖异常', () => {
             @component()
             class Parent {}
 
@@ -89,20 +87,18 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
             class Child extends Parent {
                 constructor(child: Child) {
                     super();
-                    injectedChild = child;
                 }
             }
 
             application.start();
 
-            const child = application.getComponent(Parent);
-            expect(child).toBeInstanceOf(Child);
-            expect(injectedChild).toBe(undefined);
-            expect(application.getComponent(Child)).toBe(child);
-            expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
+            expect(() => application.getComponent(Parent)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Child{Parent} -c-> Child'
+            );
+            expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
         });
 
-        test('场景 4：子类通过 autowired 直接依赖自身时，转换后赋值 undefined', () => {
+        test('场景 4：子类通过 autowired 直接依赖自身时，按自身注入处理并告警', () => {
             @component()
             class Parent {}
 
@@ -118,7 +114,11 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
             expect(child).toBeInstanceOf(Child);
             expect(child.child).toBe(undefined);
             expect(application.getComponent(Child)).toBe(child);
-            expect(consoleErrorSpy).not.toHaveBeenCalled();
+            expect(consoleErrorSpy).toHaveBeenCalledWith(
+                'CO10012：%s 类 %s 字段不能使用autowired注入自身，字段置为undefined',
+                'Child',
+                'child'
+            );
         });
     });
 
@@ -891,7 +891,7 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
         });
 
         describe('两边都引用实际子类', () => {
-            test('ChildA、ChildB 均通过 autowired 注入时，ChildA 对后声明 ChildB 的依赖为 undefined', () => {
+            test('ChildA、ChildB 均通过 autowired 注入时，保留前向引用并成功闭环', () => {
                 @component()
                 class ParentA {}
 
@@ -914,12 +914,13 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 const childA = application.getComponent(ParentA);
                 expect(childA).toBeInstanceOf(ChildA);
-                expect(childA.childB).toBe(undefined);
+                expect(childA.childB).toBeInstanceOf(ChildB);
+                expect(childA.childB.childA).toBe(childA);
                 expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(true);
-                expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(false);
+                expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(true);
             });
 
-            test('ChildA 通过构造函数、ChildB 通过 autowired 注入时，ChildA 对后声明 ChildB 的依赖为 undefined', () => {
+            test('ChildA 通过构造函数、ChildB 通过 autowired 注入时，保留前向引用并抛出循环依赖异常', () => {
                 @component()
                 class ParentA {}
 
@@ -944,14 +945,14 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 application.start();
 
-                const childA = application.getComponent(ParentA);
-                expect(childA).toBeInstanceOf(ChildA);
-                expect(childA.childB).toBe(undefined);
-                expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(true);
+                expect(() => application.getComponent(ParentA)).toThrow(
+                    'CO10013：实例化组件失败，存在循环依赖: ChildA{ParentA} -c-> ChildB -a-> ChildA'
+                );
+                expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(false);
                 expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(false);
             });
 
-            test('ChildA 通过 autowired、ChildB 通过构造函数注入时，ChildA 对后声明 ChildB 的依赖为 undefined', () => {
+            test('ChildA 通过 autowired、ChildB 通过构造函数注入时，保留前向引用并成功闭环', () => {
                 @component()
                 class ParentA {}
 
@@ -978,12 +979,13 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 const childA = application.getComponent(ParentA);
                 expect(childA).toBeInstanceOf(ChildA);
-                expect(childA.childB).toBe(undefined);
+                expect(childA.childB).toBeInstanceOf(ChildB);
+                expect(childA.childB.childA).toBe(childA);
                 expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(true);
-                expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(false);
+                expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(true);
             });
 
-            test('ChildA、ChildB 均通过构造函数注入时，ChildA 对后声明 ChildB 的依赖为 undefined', () => {
+            test('ChildA、ChildB 均通过构造函数注入时，保留前向引用并抛出循环依赖异常', () => {
                 @component()
                 class ParentA {}
 
@@ -1012,10 +1014,10 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 application.start();
 
-                const childA = application.getComponent(ParentA);
-                expect(childA).toBeInstanceOf(ChildA);
-                expect(childA.childB).toBe(undefined);
-                expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(true);
+                expect(() => application.getComponent(ParentA)).toThrow(
+                    'CO10013：实例化组件失败，存在循环依赖: ChildA{ParentA} -c-> ChildB -c-> ChildA'
+                );
+                expect(application.iocComponentFactory.singletonInstances.has(ChildA)).toBe(false);
                 expect(application.iocComponentFactory.singletonInstances.has(ChildB)).toBe(false);
             });
         });
@@ -1137,7 +1139,7 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
         });
 
         describe('回边直接引用 Child', () => {
-            test('Child、B 均通过 autowired 注入时，B 对后声明 Child 的依赖为 undefined', () => {
+            test('Child、B 均通过 autowired 注入时，保留前向引用并成功闭环', () => {
                 @component()
                 class Parent {}
 
@@ -1158,12 +1160,12 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
                 const child = application.getComponent(Parent);
                 expect(child).toBeInstanceOf(Child);
                 expect(child.b).toBeInstanceOf(B);
-                expect(child.b.child).toBe(undefined);
+                expect(child.b.child).toBe(child);
                 expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
                 expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(true);
             });
 
-            test('Child 通过构造函数、B 通过 autowired 注入时，B 对后声明 Child 的依赖为 undefined', () => {
+            test('Child 通过构造函数、B 通过 autowired 注入时，保留前向引用并抛出循环依赖异常', () => {
                 @component()
                 class Parent {}
 
@@ -1185,15 +1187,14 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 application.start();
 
-                const child = application.getComponent(Parent);
-                expect(child).toBeInstanceOf(Child);
-                expect(child.b).toBeInstanceOf(B);
-                expect(child.b.child).toBe(undefined);
-                expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
-                expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(true);
+                expect(() => application.getComponent(Parent)).toThrow(
+                    'CO10013：实例化组件失败，存在循环依赖: Child{Parent} -c-> B -a-> Child'
+                );
+                expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
+                expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(false);
             });
 
-            test('Child 通过 autowired、B 通过构造函数注入时，B 对后声明 Child 的依赖为 undefined', () => {
+            test('Child 通过 autowired、B 通过构造函数注入时，保留前向引用并成功闭环', () => {
                 @component()
                 class Parent {}
 
@@ -1217,12 +1218,12 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
                 const child = application.getComponent(Parent);
                 expect(child).toBeInstanceOf(Child);
                 expect(child.b).toBeInstanceOf(B);
-                expect(child.b.child).toBe(undefined);
+                expect(child.b.child).toBe(child);
                 expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
                 expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(true);
             });
 
-            test('Child、B 均通过构造函数注入时，B 对后声明 Child 的依赖为 undefined', () => {
+            test('Child、B 均通过构造函数注入时，保留前向引用并抛出循环依赖异常', () => {
                 @component()
                 class Parent {}
 
@@ -1247,18 +1248,17 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
 
                 application.start();
 
-                const child = application.getComponent(Parent);
-                expect(child).toBeInstanceOf(Child);
-                expect(child.b).toBeInstanceOf(B);
-                expect(child.b.child).toBe(undefined);
-                expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
-                expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(true);
+                expect(() => application.getComponent(Parent)).toThrow(
+                    'CO10013：实例化组件失败，存在循环依赖: Child{Parent} -c-> B -c-> Child'
+                );
+                expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
+                expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(false);
             });
         });
     });
 
     describe('六、继承祖先类的依赖注入', () => {
-        test('父类字段参与注入，但 B 引用尚未声明的 Parent 时得到 undefined', () => {
+        test('父类字段参与注入，B 前向引用 Parent 时成功闭环', () => {
             @component()
             class B {
                 @autowired()
@@ -1279,10 +1279,10 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
             const child = application.getComponent(Parent);
             expect(child).toBeInstanceOf(Child);
             expect(child.b).toBeInstanceOf(B);
-            expect(child.b.parent).toBe(undefined);
+            expect(child.b.parent).toBe(child);
         });
 
-        test('B 的构造函数引用尚未声明的 Parent 时得到 undefined', () => {
+        test('B 的构造函数前向引用 Parent 时成功闭环', () => {
             @component()
             class B {
                 parent: Parent;
@@ -1306,7 +1306,7 @@ describe('getComponent 实例化唯一子类时的依赖注入', () => {
             const child = application.getComponent(Parent);
             expect(child).toBeInstanceOf(Child);
             expect(child.b).toBeInstanceOf(B);
-            expect(child.b.parent).toBe(undefined);
+            expect(child.b.parent).toBe(child);
         });
 
         test('已注册父类和子类的 autowired 字段按继承顺序注入', () => {

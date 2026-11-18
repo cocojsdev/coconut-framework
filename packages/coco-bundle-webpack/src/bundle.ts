@@ -15,7 +15,6 @@ const commonLoaderConfig: Configuration = {
                         loader: require.resolve('babel-loader'),
                         options: {
                             plugins: [
-                                [require.resolve('@babel/plugin-proposal-decorators'), { version: '2023-11' }],
                                 [
                                     require.resolve('@babel/plugin-transform-react-jsx'),
                                     {

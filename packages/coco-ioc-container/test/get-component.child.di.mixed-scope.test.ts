@@ -111,7 +111,7 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 expect(constructed).toEqual(['Child']);
             });
 
-            test('场景 3：构造函数直接引用当前类，转换后为 undefined（三个请求均成功）', () => {
+            test('场景 3：构造函数联合类型参数不自动注入（三个请求均成功）', () => {
                 @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
                 @scope(SCOPE.Prototype) @component() class Child extends Parent {
                     child: Child | undefined;
@@ -135,21 +135,13 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 expect(consoleErrorSpy).not.toHaveBeenCalled();
             });
 
-            test('场景 4：autowired 直接引用当前类，转换后为 undefined（三个请求均成功）', () => {
+            test('场景 4：autowired 直接引用当前类时抛出 CO10013', () => {
                 @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
                 @scope(SCOPE.Prototype) @component() class Child extends Parent {
                     @autowired() child: Child;
                 }
                 startTracking();
-                const first = application.getComponent(Parent);
-                const second = application.getComponent(Child);
-                const third = application.getComponent(Parent);
-                expect(first).toBeInstanceOf(Child);
-                expect(second).toBeInstanceOf(Child);
-                expect(first).not.toBe(second);
-                expect(first.child).toBeUndefined();
-                expect(constructed).toEqual(['Child', 'Child', 'Child']);
-                expect(consoleErrorSpy).not.toHaveBeenCalled();
+                expectCycle(() => application.getComponent(Parent), 'Child{Parent} -a-> Child', Child);
             });
         });
 
@@ -187,25 +179,22 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 );
             });
 
-            test('场景 3：构造函数直接引用当前类，转换后为 undefined（单例缓存）', () => {
+            test('场景 3：构造函数直接引用当前类时抛出 CO10013', () => {
                 @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
                 @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                    child: Child | undefined;
-                    constructor(child: Child | undefined) {
+                    child: Child;
+                    constructor(child: Child) {
                         super();
                         this.child = child;
                     }
                 }
                 startTracking();
-                const fromParent = application.getComponent(Parent);
-                const fromChild = application.getComponent(Child);
-                expect(fromParent).toBe(fromChild);
-                expect(fromParent.child).toBeUndefined();
-                expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
+                expectCycle(() => application.getComponent(Parent), 'Child{Parent} -c-> Child', Child);
+                expectCycle(() => application.getComponent(Child), 'Child -c-> Child', Child);
                 expect(consoleErrorSpy).not.toHaveBeenCalled();
             });
 
-            test('场景 4：autowired 直接引用当前类，转换后为 undefined（单例缓存）', () => {
+            test('场景 4：autowired 直接引用当前类时输出 CO10012（单例缓存）', () => {
                 @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
                 @scope(SCOPE.Singleton) @component() class Child extends Parent {
                     @autowired() child: Child;
@@ -216,7 +205,11 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 expect(fromParent).toBe(fromChild);
                 expect(fromParent.child).toBeUndefined();
                 expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(true);
-                expect(consoleErrorSpy).not.toHaveBeenCalled();
+                expect(consoleErrorSpy).toHaveBeenCalledWith(
+                    'CO10012：%s 类 %s 字段不能使用autowired注入自身，字段置为undefined',
+                    'Child',
+                    'child'
+                );
             });
         });
     });

@@ -17,7 +17,7 @@ describe('@autowired装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@autowired(Service)`);
+        expect(output).toContain(`metadataClass: autowired.$$metadataClass, metadataParam: Service`);
     });
 
     it('标识符是类，则设置成装饰器参数', () => {
@@ -38,7 +38,7 @@ describe('@autowired装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@autowired(Service)`);
+        expect(output).toContain(`metadataClass: autowired.$$metadataClass, metadataParam: Service`);
     });
 
     it('字段类型是自身，则设置自身为装饰器参数', () => {
@@ -57,7 +57,7 @@ describe('@autowired装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@autowired(Button)`);
+        expect(output).toContain(`metadataClass: autowired.$$metadataClass, metadataParam: Button`);
     });
 
     it('没有类型', () => {
@@ -76,6 +76,6 @@ describe('@autowired装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@autowired()`);
+        expect(output).toContain(`metadataClass: autowired.$$metadataClass, metadataParam: undefined`);
     });
 });

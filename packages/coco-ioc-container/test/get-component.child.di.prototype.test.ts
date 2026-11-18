@@ -101,7 +101,7 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
             expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
         });
 
-        test('场景 3：构造函数直接引用当前类，转换后为 undefined', () => {
+        test('场景 3：AOT 保留构造函数自引用并抛出 CO10013 循环依赖', () => {
             const construct = jest.fn();
             const init = jest.fn();
 
@@ -126,17 +126,18 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
             construct.mockClear();
             init.mockClear();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Child);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(construct.mock.calls).toEqual([[undefined], [undefined]]);
-            expect(init).toHaveBeenCalledTimes(2);
+            expect(() => application.getComponent(Parent)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Child{Parent} -c-> Child'
+            );
+            expect(() => application.getComponent(Child)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Child -c-> Child'
+            );
+            expect(construct).not.toHaveBeenCalled();
+            expect(init).not.toHaveBeenCalled();
             expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
         });
 
-        test('场景 4：autowired 直接引用当前类，转换后为 undefined', () => {
+        test('场景 4：AOT 保留 autowired 自引用并抛出 CO10013 循环依赖', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent {}
@@ -150,13 +151,12 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             application.start();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Child);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(first.child).toBeUndefined();
-            expect(second.child).toBeUndefined();
+            expect(() => application.getComponent(Parent)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Child{Parent} -a-> Child'
+            );
+            expect(() => application.getComponent(Child)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Child -a-> Child'
+            );
             expect(consoleErrorSpy).not.toHaveBeenCalled();
             expect(application.iocComponentFactory.singletonInstances.has(Child)).toBe(false);
         });
@@ -1174,7 +1174,10 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
         });
 
         describe('两边都引用实际子类', () => {
-            test.each(['ParentA', 'ParentB'])('cc：从 %s 请求时前向引用为 undefined', (entry) => {
+            test.each([
+                ['ParentA', 'ChildA{ParentA} -c-> ChildB -c-> ChildA'],
+                ['ParentB', 'ChildB{ParentB} -c-> ChildA -c-> ChildB'],
+            ])('cc：AOT 下从 %s 请求时抛出 CO10013 循环依赖', (entry, path) => {
                 @scope(SCOPE.Prototype)
                 @component()
                 class ParentA extends Tracked {}
@@ -1207,32 +1210,14 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
                 startTracking();
 
-                if (entry === 'ParentA') {
-                    const first = application.getComponent(ParentA);
-                    const second = application.getComponent(ParentA);
-                    expect(first).toBeInstanceOf(ChildA);
-                    expect(second).toBeInstanceOf(ChildA);
-                    expect(second).not.toBe(first);
-                    expect(first.childB).toBeUndefined();
-                    expect(second.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA');
-                } else {
-                    const first = application.getComponent(ParentB);
-                    const second = application.getComponent(ParentB);
-                    expect(first).toBeInstanceOf(ChildB);
-                    expect(second).toBeInstanceOf(ChildB);
-                    expect(second).not.toBe(first);
-                    expect(first.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).not.toBe(first.childA);
-                    expect(first.childA.childB).toBeUndefined();
-                    expect(second.childA.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA', 'ChildB', 'ChildB');
-                }
-                expectNoSingletons(ChildA, ChildB);
+                const entries = { ParentA, ParentB };
+                expectCycle(() => application.getComponent(entries[entry]), path, ChildA, ChildB);
             });
 
-            test.each(['ParentA', 'ParentB'])('ca：从 %s 请求时前向引用为 undefined', (entry) => {
+            test.each([
+                ['ParentA', 'ChildA{ParentA} -c-> ChildB -a-> ChildA'],
+                ['ParentB', 'ChildB{ParentB} -a-> ChildA -c-> ChildB'],
+            ])('ca：AOT 下从 %s 请求时抛出 CO10013 循环依赖', (entry, path) => {
                 @scope(SCOPE.Prototype)
                 @component()
                 class ParentA extends Tracked {}
@@ -1261,32 +1246,14 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
                 startTracking();
 
-                if (entry === 'ParentA') {
-                    const first = application.getComponent(ParentA);
-                    const second = application.getComponent(ParentA);
-                    expect(first).toBeInstanceOf(ChildA);
-                    expect(second).toBeInstanceOf(ChildA);
-                    expect(second).not.toBe(first);
-                    expect(first.childB).toBeUndefined();
-                    expect(second.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA');
-                } else {
-                    const first = application.getComponent(ParentB);
-                    const second = application.getComponent(ParentB);
-                    expect(first).toBeInstanceOf(ChildB);
-                    expect(second).toBeInstanceOf(ChildB);
-                    expect(second).not.toBe(first);
-                    expect(first.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).not.toBe(first.childA);
-                    expect(first.childA.childB).toBeUndefined();
-                    expect(second.childA.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA', 'ChildB', 'ChildB');
-                }
-                expectNoSingletons(ChildA, ChildB);
+                const entries = { ParentA, ParentB };
+                expectCycle(() => application.getComponent(entries[entry]), path, ChildA, ChildB);
             });
 
-            test.each(['ParentA', 'ParentB'])('ac：从 %s 请求时前向引用为 undefined', (entry) => {
+            test.each([
+                ['ParentA', 'ChildA{ParentA} -a-> ChildB -c-> ChildA'],
+                ['ParentB', 'ChildB{ParentB} -c-> ChildA -a-> ChildB'],
+            ])('ac：AOT 下从 %s 请求时抛出 CO10013 循环依赖', (entry, path) => {
                 @scope(SCOPE.Prototype)
                 @component()
                 class ParentA extends Tracked {}
@@ -1315,32 +1282,14 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
                 startTracking();
 
-                if (entry === 'ParentA') {
-                    const first = application.getComponent(ParentA);
-                    const second = application.getComponent(ParentA);
-                    expect(first).toBeInstanceOf(ChildA);
-                    expect(second).toBeInstanceOf(ChildA);
-                    expect(second).not.toBe(first);
-                    expect(first.childB).toBeUndefined();
-                    expect(second.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA');
-                } else {
-                    const first = application.getComponent(ParentB);
-                    const second = application.getComponent(ParentB);
-                    expect(first).toBeInstanceOf(ChildB);
-                    expect(second).toBeInstanceOf(ChildB);
-                    expect(second).not.toBe(first);
-                    expect(first.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).not.toBe(first.childA);
-                    expect(first.childA.childB).toBeUndefined();
-                    expect(second.childA.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA', 'ChildB', 'ChildB');
-                }
-                expectNoSingletons(ChildA, ChildB);
+                const entries = { ParentA, ParentB };
+                expectCycle(() => application.getComponent(entries[entry]), path, ChildA, ChildB);
             });
 
-            test.each(['ParentA', 'ParentB'])('aa：从 %s 请求时前向引用为 undefined', (entry) => {
+            test.each([
+                ['ParentA', 'ChildA{ParentA} -a-> ChildB -a-> ChildA'],
+                ['ParentB', 'ChildB{ParentB} -a-> ChildA -a-> ChildB'],
+            ])('aa：AOT 下从 %s 请求时抛出 CO10013 循环依赖', (entry, path) => {
                 @scope(SCOPE.Prototype)
                 @component()
                 class ParentA extends Tracked {}
@@ -1365,35 +1314,14 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
                 startTracking();
 
-                if (entry === 'ParentA') {
-                    const first = application.getComponent(ParentA);
-                    const second = application.getComponent(ParentA);
-                    expect(first).toBeInstanceOf(ChildA);
-                    expect(second).toBeInstanceOf(ChildA);
-                    expect(second).not.toBe(first);
-                    expect(first.childB).toBeUndefined();
-                    expect(second.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA');
-                } else {
-                    const first = application.getComponent(ParentB);
-                    const second = application.getComponent(ParentB);
-                    expect(first).toBeInstanceOf(ChildB);
-                    expect(second).toBeInstanceOf(ChildB);
-                    expect(second).not.toBe(first);
-                    expect(first.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).toBeInstanceOf(ChildA);
-                    expect(second.childA).not.toBe(first.childA);
-                    expect(first.childA.childB).toBeUndefined();
-                    expect(second.childA.childB).toBeUndefined();
-                    expectLifecycle('ChildA', 'ChildA', 'ChildB', 'ChildB');
-                }
-                expectNoSingletons(ChildA, ChildB);
+                const entries = { ParentA, ParentB };
+                expectCycle(() => application.getComponent(entries[entry]), path, ChildA, ChildB);
             });
         });
     });
 
     describe('五、循环由唯一子类引入', () => {
-        test('cc：回边直接引用后声明的 Child 时转换为 undefined', () => {
+        test('cc：AOT 保留对后声明 Child 的回边并抛出 CO10013', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent extends Tracked {}
@@ -1422,21 +1350,10 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(first.b).toBeInstanceOf(B);
-            expect(second.b).toBeInstanceOf(B);
-            expect(second.b).not.toBe(first.b);
-            expect(first.b.child).toBeUndefined();
-            expect(second.b.child).toBeUndefined();
-            expectLifecycle('Child', 'Child', 'B', 'B');
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -c-> B -c-> Child', Child, B);
         });
 
-        test('ca：回边直接引用后声明的 Child 时转换为 undefined', () => {
+        test('ca：AOT 保留对后声明 Child 的回边并抛出 CO10013', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent extends Tracked {}
@@ -1461,21 +1378,10 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(first.b).toBeInstanceOf(B);
-            expect(second.b).toBeInstanceOf(B);
-            expect(second.b).not.toBe(first.b);
-            expect(first.b.child).toBeUndefined();
-            expect(second.b.child).toBeUndefined();
-            expectLifecycle('Child', 'Child', 'B', 'B');
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -c-> B -a-> Child', Child, B);
         });
 
-        test('ac：回边直接引用后声明的 Child 时转换为 undefined', () => {
+        test('ac：AOT 保留对后声明 Child 的回边并抛出 CO10013', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent extends Tracked {}
@@ -1500,21 +1406,10 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(first.b).toBeInstanceOf(B);
-            expect(second.b).toBeInstanceOf(B);
-            expect(second.b).not.toBe(first.b);
-            expect(first.b.child).toBeUndefined();
-            expect(second.b.child).toBeUndefined();
-            expectLifecycle('Child', 'Child', 'B', 'B');
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -a-> B -c-> Child', Child, B);
         });
 
-        test('aa：回边直接引用后声明的 Child 时转换为 undefined', () => {
+        test('aa：AOT 保留对后声明 Child 的回边并抛出 CO10013', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent extends Tracked {}
@@ -1535,18 +1430,7 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expect(first).toBeInstanceOf(Child);
-            expect(second).toBeInstanceOf(Child);
-            expect(second).not.toBe(first);
-            expect(first.b).toBeInstanceOf(B);
-            expect(second.b).toBeInstanceOf(B);
-            expect(second.b).not.toBe(first.b);
-            expect(first.b.child).toBeUndefined();
-            expect(second.b.child).toBeUndefined();
-            expectLifecycle('Child', 'Child', 'B', 'B');
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -a-> B -a-> Child', Child, B);
         });
     });
 
@@ -1557,7 +1441,7 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
     }
 
     describe('六、继承祖先类的依赖注入', () => {
-        test('场景 1：父类字段参与注入，但 B 引用尚未声明的 Parent 时得到 undefined', () => {
+        test('场景 1：AOT 保留 B 对 Parent 的前向引用并抛出 CO10013 循环依赖', () => {
             @scope(SCOPE.Prototype)
             @component()
             class B {
@@ -1578,16 +1462,10 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expectDistinct(first, second, Child);
-            expectDistinct(first.b, second.b, B);
-            expect(first.b.parent).toBeUndefined();
-            expect(second.b.parent).toBeUndefined();
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -a-> B -a-> Child{Parent}', Child, B);
         });
 
-        test('场景 2：B 的构造函数引用尚未声明的 Parent 时得到 undefined', () => {
+        test('场景 2：AOT 保留 B 构造函数的 Parent 前向引用并抛出 CO10013 循环依赖', () => {
             @scope(SCOPE.Prototype)
             @component()
             class B {
@@ -1611,13 +1489,7 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
 
             startTracking();
 
-            const first = application.getComponent(Parent);
-            const second = application.getComponent(Parent);
-            expectDistinct(first, second, Child);
-            expectDistinct(first.b, second.b, B);
-            expect(first.b.parent).toBeUndefined();
-            expect(second.b.parent).toBeUndefined();
-            expectNoSingletons(Child, B);
+            expectCycle(() => application.getComponent(Parent), 'Child{Parent} -a-> B -c-> Child{Parent}', Child, B);
         });
 
         test('场景 3：已注册父类和子类的 autowired 字段按继承顺序注入', () => {
@@ -2001,7 +1873,7 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
             expectNoSingletons(Child, Left, Right, D);
         });
 
-        test('场景 2：从父类、实际子类和组件 id 请求时分别创建新实例', () => {
+        test('场景 2：从父类、实际子类和组件 id 请求循环图时均抛出 CO10013', () => {
             @scope(SCOPE.Prototype)
             @component()
             class Parent extends Tracked {}
@@ -2023,19 +1895,15 @@ describe('getComponent 实例化唯一多例子类时的依赖注入', () => {
             startTracking();
 
             const parentId = application.iocComponentDefinition.getDefinition(Parent).id;
-            const instances = [
-                application.getComponent(Parent),
-                application.getComponent(Child),
-                application.getComponent(parentId),
+            const requests = [
+                { request: () => application.getComponent(Parent), path: 'Child{Parent} -a-> B -a-> Child' },
+                { request: () => application.getComponent(Child), path: 'Child -a-> B -a-> Child' },
+                { request: () => application.getComponent(parentId), path: 'Child{Parent} -a-> B -a-> Child' },
             ];
-            for (const instance of instances) {
-                expect(instance).toBeInstanceOf(Child);
-                expect(instance.b).toBeInstanceOf(B);
-                expect(instance.b.child).toBeUndefined();
+            for (const { request, path } of requests) {
+                expect(request).toThrow(`CO10013：实例化组件失败，存在循环依赖: ${path}`);
             }
-            expect(new Set(instances).size).toBe(3);
-            expect(new Set(instances.map((instance) => instance.b)).size).toBe(3);
-            expectLifecycle('Child', 'Child', 'Child', 'B', 'B', 'B');
+            expect(started).toEqual([]);
             expectNoSingletons(Child, B);
         });
 

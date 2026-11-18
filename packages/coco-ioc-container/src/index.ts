@@ -32,3 +32,5 @@ export {
 } from './create-decorator-exp';
 export { default as Application } from './application';
 export { default as PropertiesConfig } from './properties/properties-config';
+export { registerComponent, getRegistry, type UserDecoratorParams } from './create-decorator-exp/user-decorator-params';
+export { bindPlaceholderMetadataClass } from './create-decorator-exp/create-decorator-exp-factory';

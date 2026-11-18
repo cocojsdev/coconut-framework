@@ -25,7 +25,8 @@ class Btn {
 export default Btn;
         `;
         await runTest(sourceCode, (outputCode) => {
-            expect(outputCode).toContain('autowired(Api)');
+            expect(outputCode).toContain('metadataClass: autowired.$$metadataClass');
+            expect(outputCode).toContain('metadataParam: Api');
         })
     });
 

@@ -1,6 +1,6 @@
 import { type IocComDef } from './ioc-component-definition';
 import type Application from '../application';
-import { getCreateDecoratorOption } from '../create-decorator-exp/create-decorator-options';
+import { getCreateDecoratorOption } from '../create-decorator-exp/create-decorator-exp-options';
 import ConstructorInject from '../decorator/metadata/constructor-inject.ts';
 import Autowired from '../decorator/metadata/autowired';
 import { createDiagnose, DiagnoseCode, printDiagnose, stringifyDiagnose } from 'shared';

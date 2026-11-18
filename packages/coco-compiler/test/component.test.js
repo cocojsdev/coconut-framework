@@ -21,7 +21,7 @@ describe('@component装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@component(Service)`);
+        expect(output).toContain(`metadataClass: component.$$metadataClass, metadataParam: Service`);
     });
 
     it('返回的类型没有定义，但是复合大驼峰的命名规则，也可以正常解析', () => {
@@ -42,6 +42,6 @@ describe('@component装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@component(Service)`);
+        expect(output).toContain(`metadataClass: component.$$metadataClass, metadataParam: Service`);
     });
 });

@@ -26,7 +26,6 @@ function customBuild( option : IOption = {}) {
                 babel({
                     extensions: ['.ts', '.tsx'],
                     plugins: [
-                        [require.resolve('@babel/plugin-proposal-decorators'), { version: '2023-11' }],
                         [
                             require.resolve('@babel/plugin-transform-react-jsx'),
                             {

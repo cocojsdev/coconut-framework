@@ -17,7 +17,6 @@ module.exports = {
                         '@babel/plugin-transform-react-jsx',
                         { runtime: 'automatic', importSource: '@cocojs/mvc' },
                     ],
-                    ['@babel/plugin-proposal-decorators', { version: '2023-11' }]
                 ],
             });
             return transformer.process(code, filename, transformOptions);

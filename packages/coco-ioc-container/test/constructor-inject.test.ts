@@ -221,46 +221,35 @@ describe('@constructorInject装饰器', () => {
     });
 
     describe('初始化的组件的scope都是singleton', () => {
-        test('不能通过constructorInject装饰器注入自己，因为constructorInject装饰器在类定义之前执行，这时候被装饰器还未定义', () => {
-            let btn: any = 22;
-
+        test('AOT 保留自引用，constructorInject 注入自己时抛出循环依赖', () => {
             @component()
             class Button {
-                constructor(button: Button) {
-                    btn = button;
-                }
+                constructor(button: Button) {}
             }
             application.start();
-            application.getComponent(Button);
-            expect(btn).toBe(undefined);
+            expect(() => application.getComponent(Button)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: Button -c-> Button'
+            );
         });
 
-        test('不能通过constructorInject装饰器注入词法作用域靠后的类，因为类的声明不会提升，导致constructorInject装饰器拿不到词法作用域靠后的类', () => {
-            let fnA: any = 22;
-            let fnB: any = 23;
-
+        test('AOT 保留前向引用，constructorInject 相互注入时抛出循环依赖', () => {
             @component()
             class ButtonA {
-                constructor(buttonB: ButtonB) {
-                    fnA = buttonB;
-                }
+                constructor(buttonB: ButtonB) {}
             }
 
             @component()
             class ButtonB {
-                constructor(buttonA: ButtonA) {
-                    fnB = buttonA;
-                }
+                constructor(buttonA: ButtonA) {}
             }
 
             application.start();
-            const buttonA = application.getComponent(ButtonA);
-            expect(fnA).toBe(undefined);
-            expect(fnB).toBe(undefined); // 因为ButtonA实际上没有依赖ButtonB，所以不会实例化ButtonB
-
-            application.getComponent(ButtonB);
-            expect(fnA).toBe(undefined);
-            expect(fnB).toBe(buttonA); // ButtonA是单例，所以直接注入上次的实例
+            expect(() => application.getComponent(ButtonA)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: ButtonA -c-> ButtonB -c-> ButtonA'
+            );
+            expect(() => application.getComponent(ButtonB)).toThrow(
+                'CO10013：实例化组件失败，存在循环依赖: ButtonB -c-> ButtonA -c-> ButtonB'
+            );
         });
     });
 

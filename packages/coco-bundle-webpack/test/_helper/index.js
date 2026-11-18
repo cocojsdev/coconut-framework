@@ -37,8 +37,10 @@ async function runTest(
         compiler.outputFileSystem = memoryFs;
         compiler.outputFileSystem.join = path.join.bind(path);
     }
-    const stats = await webpackBundle({ entry: path.join(__dirname, '../input.ts') }, { created: created  });
-    const output = stats.toJson({ source: true }).modules[0].source;
+    const stats = await webpackBundle({ entry: path.join(__dirname, '../input.ts'), externals: { '@cocojs/mvc': 'commonjs @cocojs/mvc' } }, { created: created  });
+    const modules = stats.toJson({ source: true }).modules;
+    const flattenedModules = modules.flatMap((module) => module.modules ?? [module]);
+    const output = flattenedModules.find((module) => module.name?.endsWith('/input.ts'))?.source;
     assertFn(output);
 }
 

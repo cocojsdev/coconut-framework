@@ -12,12 +12,18 @@ function removePackageArchives(dir, packageName) {
 function setup() {
     const rootDir = path.join(__dirname, '../../../..');
     execSync(`pnpm run build`, { stdio: 'inherit', cwd: rootDir });
-    const cliDir = path.join(rootDir, 'packages/coco-cli');
-    removePackageArchives(cliDir, 'cocojs-cli');
-    execSync(`pnpm pack`, { stdio: 'inherit', cwd: cliDir });
-    const mvcDir = path.join(rootDir, 'packages/coco-mvc');
-    removePackageArchives(mvcDir, 'cocojs-mvc');
-    execSync(`pnpm pack`, { stdio: 'inherit', cwd: mvcDir });
+    const packages = [
+        ['coco-cli', 'cocojs-cli'],
+        ['coco-mvc', 'cocojs-mvc'],
+        ['coco-compiler', 'cocojs-compiler'],
+        ['coco-bundle-webpack', 'cocojs-bundle-webpack'],
+        ['coco-bundle-rollup', 'cocojs-bundle-rollup'],
+    ];
+    for (const [packageName, archivePrefix] of packages) {
+        const packageDir = path.join(rootDir, 'packages', packageName);
+        removePackageArchives(packageDir, archivePrefix);
+        execSync(`pnpm pack`, { stdio: 'inherit', cwd: packageDir });
+    }
 }
 
 export default setup;

@@ -34,7 +34,6 @@
     "author": "",
     "license": "MIT",
     "dependencies": {
-        "@babel/plugin-proposal-decorators": "^7.28.6",
         "@babel/plugin-transform-react-jsx": "^7.28.6",
         "@cocojs/compiler": "workspace:*",
         "babel-loader": "^10.0.0",
