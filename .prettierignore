@@ -5,4 +5,4 @@ coverage
 .github
 .DS_Store
 docs
-/pnpm-lock.yaml
+**/pnpm-lock.yaml

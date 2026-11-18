@@ -14,7 +14,7 @@ export enum Type {
     Class = KindClass,
     Field = KindField,
     Method = KindMethod,
-    Getter = KindGetter
+    Getter = KindGetter,
 }
 
 /**

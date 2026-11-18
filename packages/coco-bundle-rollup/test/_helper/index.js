@@ -15,16 +15,22 @@ async function writeCode(sourceCode) {
  * ===不要提交此文件===
  */
 ${sourceCode}
-    `
+    `;
     fs.writeFileSync(targetFilePath, content, 'utf8');
 }
 
 async function bundle(input, pluginOpts) {
     const cocoLibBuild = customBuild({ useGenerate: true, addConstructorInjectImportStmt: '@cocojs/mvc' });
-    const { rollupBuild, rollupOutput: { output } } = await cocoLibBuild({
-        input: input,
-        output: { format: 'es' },
-    }, pluginOpts);
+    const {
+        rollupBuild,
+        rollupOutput: { output },
+    } = await cocoLibBuild(
+        {
+            input: input,
+            output: { format: 'es' },
+        },
+        pluginOpts
+    );
     return { code: output[0].code, builder: rollupBuild };
 }
 
@@ -35,11 +41,7 @@ async function bundle(input, pluginOpts) {
  * @param pluginOpts 插件选项
  * @returns {Promise<void>}
  */
-async function runTest(
-    sourceCode,
-    assertFn = () => {},
-    pluginOpts = {}
-) {
+async function runTest(sourceCode, assertFn = () => {}, pluginOpts = {}) {
     await writeCode(sourceCode);
     const input = path.join(__dirname, '..', 'input.ts');
     const { code, builder } = await bundle(input, pluginOpts);

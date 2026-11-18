@@ -88,9 +88,15 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Parent', 'Child{Parent} -c-> Child{Parent}'],
                 ['Child', 'Child -c-> Child{Parent}'],
             ])('场景 1：构造函数依赖父类抛出 CO10013，从 %s 请求', (entry, path) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
-                    constructor(parent: Parent) { super(); }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
+                    constructor(parent: Parent) {
+                        super();
+                    }
                 }
                 startTracking();
                 const entries: any = { Parent, Child };
@@ -101,8 +107,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Parent', 'Child{Parent} -a-> Child{Parent}'],
                 ['Child', 'Child -a-> Child{Parent}'],
             ])('场景 2：字段依赖父类抛出 CO10013，从 %s 请求', (entry, path) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     @autowired() parent: Parent;
                 }
                 startTracking();
@@ -112,8 +122,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('场景 3：构造函数联合类型参数不自动注入（三个请求均成功）', () => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     child: Child | undefined;
                     constructor(child: Child | undefined) {
                         super();
@@ -136,8 +150,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('场景 4：autowired 直接引用当前类时抛出 CO10013', () => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     @autowired() child: Child;
                 }
                 startTracking();
@@ -147,9 +165,15 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
         describe('Parent(P) / Child(S)', () => {
             test('场景 1：构造函数依赖父类时抛出 CO10013', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                    constructor(parent: Parent) { super(); }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
+                    constructor(parent: Parent) {
+                        super();
+                    }
                 }
                 startTracking();
                 expect(() => application.getComponent(Parent)).toThrow(
@@ -162,8 +186,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('场景 2：字段依赖父类时，输出自注入诊断 CO10012，字段为 undefined', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() parent: Parent;
                 }
                 startTracking();
@@ -180,8 +208,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('场景 3：构造函数直接引用当前类时抛出 CO10013', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     child: Child;
                     constructor(child: Child) {
                         super();
@@ -195,8 +227,12 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('场景 4：autowired 直接引用当前类时输出 CO10012（单例缓存）', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() child: Child;
                 }
                 startTracking();
@@ -224,12 +260,26 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Child', 'Child -c-> B -c-> Child{Parent}'],
                 ['B', 'B -c-> Child{Parent} -c-> B'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                    parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
+                    parent: Parent;
+                    constructor(parent: Parent) {
+                        super();
+                        this.parent = parent;
+                    }
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                    b: B; constructor(b: B) { super(); this.b = b; }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
+                    b: B;
+                    constructor(b: B) {
+                        super();
+                        this.b = b;
+                    }
                 }
                 startTracking();
                 const entries: any = { Parent, Child, B };
@@ -244,12 +294,22 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Child', 'Child -c-> B -a-> Child{Parent}'],
                 ['B', 'B -a-> Child{Parent} -c-> B'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                    b: B; constructor(b: B) { super(); this.b = b; }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
+                    b: B;
+                    constructor(b: B) {
+                        super();
+                        this.b = b;
+                    }
                 }
                 startTracking();
                 const entries: any = { Parent, Child, B };
@@ -260,11 +320,21 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
         // M2-03：Child(S) / B(P), ac — Child autowired B(P), B 构造函数 Parent
         describe('M2-03：Child(S) -a-> B(P); B(P) -c-> Parent', () => {
             test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                    parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
+                    parent: Parent;
+                    constructor(parent: Parent) {
+                        super();
+                        this.parent = parent;
+                    }
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -281,11 +351,21 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('从 B 请求时抛出循环依赖', () => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                    parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
+                    parent: Parent;
+                    constructor(parent: Parent) {
+                        super();
+                        this.parent = parent;
+                    }
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -296,11 +376,17 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
         // M2-04：Child(S) / B(P), aa
         describe('M2-04：Child(S) -a-> B(P); B(P) -a-> Parent', () => {
             test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -312,11 +398,17 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('从 B 请求时抛出循环依赖', () => {
-                @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Prototype) @component() class B extends Tracked {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Prototype)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Singleton) @component() class Child extends Parent {
+                @scope(SCOPE.Singleton)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -331,12 +423,26 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Child', 'Child -c-> B -c-> Child{Parent}'],
                 ['B', 'B -c-> Child{Parent} -c-> B'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                    parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
+                    parent: Parent;
+                    constructor(parent: Parent) {
+                        super();
+                        this.parent = parent;
+                    }
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
-                    b: B; constructor(b: B) { super(); this.b = b; }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
+                    b: B;
+                    constructor(b: B) {
+                        super();
+                        this.b = b;
+                    }
                 }
                 startTracking();
                 const entries: any = { Parent, Child, B };
@@ -350,12 +456,22 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Parent', 'Child{Parent} -c-> B -a-> Child{Parent}'],
                 ['Child', 'Child -c-> B -a-> Child{Parent}'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
-                    b: B; constructor(b: B) { super(); this.b = b; }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
+                    b: B;
+                    constructor(b: B) {
+                        super();
+                        this.b = b;
+                    }
                 }
                 startTracking();
                 const entries: any = { Parent, Child };
@@ -363,12 +479,22 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('从 B 请求时成功闭环', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
-                    b: B; constructor(b: B) { super(); this.b = b; }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
+                    b: B;
+                    constructor(b: B) {
+                        super();
+                        this.b = b;
+                    }
                 }
                 startTracking();
                 const result = application.getComponent(B);
@@ -389,11 +515,21 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Child', 'Child -a-> B -c-> Child{Parent}'],
                 ['B', 'B -c-> Child{Parent} -a-> B'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                    parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
+                    parent: Parent;
+                    constructor(parent: Parent) {
+                        super();
+                        this.parent = parent;
+                    }
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -408,11 +544,17 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                 ['Parent', 'Child{Parent} -a-> B -a-> Child{Parent}'],
                 ['Child', 'Child -a-> B -a-> Child{Parent}'],
             ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -421,11 +563,17 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
             });
 
             test('从 B 请求时成功闭环', () => {
-                @scope(SCOPE.Prototype) @component() class Parent extends Tracked {}
-                @scope(SCOPE.Singleton) @component() class B extends Tracked {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Parent extends Tracked {}
+                @scope(SCOPE.Singleton)
+                @component()
+                class B extends Tracked {
                     @autowired() parent: Parent;
                 }
-                @scope(SCOPE.Prototype) @component() class Child extends Parent {
+                @scope(SCOPE.Prototype)
+                @component()
+                class Child extends Parent {
                     @autowired() b: B;
                 }
                 startTracking();
@@ -454,15 +602,35 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -c-> B'],
                     ['C', 'C -c-> Child{Parent} -c-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -477,13 +645,31 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -a-> Child{Parent} -c-> B'],
                     ['C', 'C -a-> Child{Parent} -c-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -496,26 +682,62 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['Parent', 'Child{Parent} -c-> B -a-> C -c-> Child{Parent}'],
                     ['Child', 'Child -c-> B -a-> C -c-> Child{Parent}'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
                 });
                 test('从 B 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const result = application.getComponent(B);
@@ -526,13 +748,31 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expect(application.iocComponentFactory.singletonInstances.has(C)).toBe(false);
                 });
                 test('从 C 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     expectCycle(() => application.getComponent(C), 'C -c-> Child{Parent} -c-> B -a-> C', Child, B, C);
@@ -544,22 +784,54 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['Parent', 'Child{Parent} -c-> B -a-> C -a-> Child{Parent}'],
                     ['Child', 'Child -c-> B -a-> C -a-> Child{Parent}'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
                 });
                 test('从 B 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const result = application.getComponent(B);
@@ -568,11 +840,27 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expect(application.iocComponentFactory.singletonInstances.has(B)).toBe(true);
                 });
                 test('从 C 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     expectCycle(() => application.getComponent(C), 'C -a-> Child{Parent} -c-> B -a-> C', Child, B, C);
@@ -581,14 +869,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-05 acc', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -602,14 +908,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -a-> B'],
                     ['C', 'C -c-> Child{Parent} -a-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -618,12 +942,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-06 aca', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -634,12 +974,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -a-> Child{Parent} -a-> B'],
                     ['C', 'C -a-> Child{Parent} -a-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -648,12 +1004,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-07 aac', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -661,24 +1033,56 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expectSuccess('Child', 'B', 'C');
                 });
                 test('从 B 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const result = application.getComponent(B);
                     expect(result.c.parent.b).toBe(result);
                     expectSuccess('B', 'C', 'Child');
                 });
                 test('从 C 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     expectCycle(() => application.getComponent(C), 'C -c-> Child{Parent} -a-> B -a-> C', Child, B, C);
                 });
@@ -686,10 +1090,24 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-08 aaa', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -697,20 +1115,48 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expectSuccess('Child', 'B', 'C');
                 });
                 test('从 B 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const result = application.getComponent(B);
                     expect(result.c.parent.b).toBe(result);
                     expectSuccess('B', 'C', 'Child');
                 });
                 test('从 C 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Singleton) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     expectCycle(() => application.getComponent(C), 'C -a-> Child{Parent} -a-> B -a-> C', Child, B, C);
                 });
@@ -727,15 +1173,35 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -c-> B'],
                     ['C', 'C -c-> Child{Parent} -c-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -749,26 +1215,62 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['Child', 'Child -c-> B -c-> C -a-> Child{Parent}'],
                     ['B', 'B -c-> C -a-> Child{Parent} -c-> B'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
                 });
                 test('从 C 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const result = application.getComponent(C);
@@ -787,13 +1289,31 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -a-> C -c-> Child{Parent} -c-> B'],
                     ['C', 'C -c-> Child{Parent} -c-> B -a-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -807,22 +1327,54 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['Child', 'Child -c-> B -a-> C -a-> Child{Parent}'],
                     ['B', 'B -a-> C -a-> Child{Parent} -c-> B'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
                 });
                 test('从 C 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const result = application.getComponent(C);
@@ -834,14 +1386,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-13 acc', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -855,14 +1425,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -a-> B'],
                     ['C', 'C -c-> Child{Parent} -a-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -871,12 +1459,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-14 aca', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -884,22 +1488,54 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expectSuccess('Child', 'B', 'C');
                 });
                 test('从 B 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     expectCycle(() => application.getComponent(B), 'B -c-> C -a-> Child{Parent} -a-> B', Child, B, C);
                 });
                 test('从 C 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const result = application.getComponent(C);
                     expect(result.parent.b.c).toBe(result);
@@ -909,12 +1545,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-15 aac', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -925,12 +1577,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -a-> C -c-> Child{Parent} -a-> B'],
                     ['C', 'C -c-> Child{Parent} -a-> B -a-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -939,10 +1607,24 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-16 aaa', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -950,18 +1632,46 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     expectSuccess('Child', 'B', 'C');
                 });
                 test('从 B 请求时抛出循环依赖', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     expectCycle(() => application.getComponent(B), 'B -a-> C -a-> Child{Parent} -a-> B', Child, B, C);
                 });
                 test('从 C 请求时成功闭环', () => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Singleton) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const result = application.getComponent(C);
                     expect(result.parent.b.c).toBe(result);
@@ -980,15 +1690,35 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -c-> B'],
                     ['C', 'C -c-> Child{Parent} -c-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -1003,13 +1733,31 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -a-> Child{Parent} -c-> B'],
                     ['C', 'C -a-> Child{Parent} -c-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -1024,13 +1772,31 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -a-> C -c-> Child{Parent} -c-> B'],
                     ['C', 'C -c-> Child{Parent} -c-> B -a-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -1045,11 +1811,27 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -a-> C -a-> Child{Parent} -c-> B'],
                     ['C', 'C -a-> Child{Parent} -c-> B -a-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent {
-                        b: B; constructor(b: B) { super(); this.b = b; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
+                    }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        b: B;
+                        constructor(b: B) {
+                            super();
+                            this.b = b;
+                        }
                     }
                     startTracking();
                     const entries: any = { Parent, Child, B, C };
@@ -1059,14 +1841,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-21 acc', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -1080,14 +1880,32 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -c-> Child{Parent} -a-> B'],
                     ['C', 'C -c-> Child{Parent} -a-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -1096,12 +1914,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-22 aca', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -1112,12 +1946,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -c-> C -a-> Child{Parent} -a-> B'],
                     ['C', 'C -a-> Child{Parent} -a-> B -c-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked { @autowired() parent: Parent; }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked {
-                        c: C; constructor(c: C) { super(); this.c = c; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        @autowired() parent: Parent;
                     }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        c: C;
+                        constructor(c: C) {
+                            super();
+                            this.c = c;
+                        }
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);
@@ -1126,12 +1976,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
 
             describe('M3-23 aac', () => {
                 test.each(['Parent', 'Child'])('从 %s 请求时成功闭环', (entry) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { Parent, Child };
                     const result = application.getComponent(entries[entry]);
@@ -1142,12 +2008,28 @@ describe('getComponent 实例化唯一子类时的依赖注入：混合 scope', 
                     ['B', 'B -a-> C -c-> Child{Parent} -a-> B'],
                     ['C', 'C -c-> Child{Parent} -a-> B -a-> C'],
                 ])('从 %s 请求时抛出循环依赖', (entry, path) => {
-                    @scope(SCOPE.Singleton) @component() class Parent extends Tracked {}
-                    @scope(SCOPE.Prototype) @component() class C extends Tracked {
-                        parent: Parent; constructor(parent: Parent) { super(); this.parent = parent; }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Parent extends Tracked {}
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class C extends Tracked {
+                        parent: Parent;
+                        constructor(parent: Parent) {
+                            super();
+                            this.parent = parent;
+                        }
                     }
-                    @scope(SCOPE.Prototype) @component() class B extends Tracked { @autowired() c: C; }
-                    @scope(SCOPE.Singleton) @component() class Child extends Parent { @autowired() b: B; }
+                    @scope(SCOPE.Prototype)
+                    @component()
+                    class B extends Tracked {
+                        @autowired() c: C;
+                    }
+                    @scope(SCOPE.Singleton)
+                    @component()
+                    class Child extends Parent {
+                        @autowired() b: B;
+                    }
                     startTracking();
                     const entries: any = { B, C };
                     expectCycle(() => application.getComponent(entries[entry]), path, Child, B, C);

@@ -3,13 +3,12 @@ import { page, route, autowired, Router } from '@cocojs/mvc';
 @route('/a')
 @page()
 class APage {
-
     @autowired()
     router: Router;
 
     handleClick = () => {
-        this.router.navigateTo('/b')
-    }
+        this.router.navigateTo('/b');
+    };
 
     render() {
         return (

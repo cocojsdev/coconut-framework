@@ -10,11 +10,11 @@ test.describe('路由', () => {
         if (!res.url) {
             throw new Error('启用服务失败，没有找到url');
         }
-    })
+    });
 
     test.afterAll(async () => {
         await res?.stopServe();
-    })
+    });
 
     test('简单页面跳转', async ({ page }) => {
         await page.goto(`${res.url}/a`);
@@ -35,5 +35,5 @@ test.describe('路由', () => {
 
         await page.click('button#wangwu');
         await expect(page.locator('span#userId')).toContainText('wangwu');
-    })
-})
+    });
+});

@@ -1,4 +1,4 @@
-import localStorageDecorator from "../decorator/local-storage";
+import localStorageDecorator from '../decorator/local-storage';
 
 @localStorageDecorator()
 class LocalStorage {

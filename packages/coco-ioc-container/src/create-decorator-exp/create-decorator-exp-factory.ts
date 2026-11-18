@@ -1,7 +1,4 @@
-import {
-    type Context,
-    type Decorator,
-} from './decorator-context';
+import { type Context, type Decorator } from './decorator-context';
 import { isSubClassOf } from '../share/util';
 import {
     addCreateDecoratorOption,

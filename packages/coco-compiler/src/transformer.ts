@@ -13,4 +13,4 @@ function transformerFactory(
     return createAotTransformerFactory({ idPrefix, addConstructorInjectImportStmt });
 }
 
-export default transformerFactory
+export default transformerFactory;

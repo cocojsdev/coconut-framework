@@ -3,17 +3,19 @@ import Theme from '../store/theme';
 
 @view()
 class LightThemeBtn {
-
     @autowired()
     theme: Theme;
 
     onClick = () => {
-        this.theme.value = 'light'
-    }
-
+        this.theme.value = 'light';
+    };
 
     render() {
-        return <button id={'light'} onClick={this.onClick}>btn</button>
+        return (
+            <button id={'light'} onClick={this.onClick}>
+                btn
+            </button>
+        );
     }
 }
 

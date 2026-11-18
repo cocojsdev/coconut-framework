@@ -17,11 +17,13 @@ function initProps(instance, newProps) {
         definePublisher(
             instance.props,
             field,
-            function getter(){ return _values[field] },
+            function getter() {
+                return _values[field];
+            },
             function setter(object, key, newValue) {
                 _values[field] = newValue;
             }
-        )
+        );
     }
 }
 

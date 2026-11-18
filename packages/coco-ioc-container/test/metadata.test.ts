@@ -442,7 +442,7 @@ describe('validate', () => {
         class Btn {
             @t()
             @t()
-            handleClick() {};
+            handleClick() {}
         }
 
         application.start();

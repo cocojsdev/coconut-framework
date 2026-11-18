@@ -223,7 +223,12 @@ function validateNoNeedTargetDecorator(target: Class<Metadata>, metadatas: Metad
     }
 }
 
-function validateDuplicatedDecorator(beDecoratedClass: Class<Metadata>, metadatas: Metadata[] = [], fieldName: string = '', methodName: string = '') {
+function validateDuplicatedDecorator(
+    beDecoratedClass: Class<Metadata>,
+    metadatas: Metadata[] = [],
+    fieldName: string = '',
+    methodName: string = ''
+) {
     const map = new Map<Function, number[]>();
     for (let idx = 0; idx < metadatas.length; idx++) {
         const metadata = metadatas[idx];
@@ -241,15 +246,29 @@ function validateDuplicatedDecorator(beDecoratedClass: Class<Metadata>, metadata
         if (dupIdxs.length > 1) {
             if (fieldName) {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10026, beDecoratedClass.name, fieldName, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10026,
+                        beDecoratedClass.name,
+                        fieldName,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             } else if (methodName) {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10027, beDecoratedClass.name, methodName, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10027,
+                        beDecoratedClass.name,
+                        methodName,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             } else {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10003, beDecoratedClass.name, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10003,
+                        beDecoratedClass.name,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             }
             toDelIdxs.push(...dupIdxs);

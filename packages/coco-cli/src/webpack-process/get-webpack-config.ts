@@ -64,7 +64,7 @@ const buildInConfig = {
 async function getWebpackConfig(cmd: string) {
     const baseConfig = await readWebpack();
     const envConfig = await readWebpack(cmd);
-    return [buildInConfig, baseConfig, envConfig]
+    return [buildInConfig, baseConfig, envConfig];
 }
 
 export default getWebpackConfig;

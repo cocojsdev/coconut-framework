@@ -1,11 +1,4 @@
-import {
-    startServe,
-    build,
-    absProjectPath,
-    installCocoMvc,
-    installCocoCli,
-    removeOldDependencies,
-} from './util.ts';
+import { startServe, build, absProjectPath, installCocoMvc, installCocoCli, removeOldDependencies } from './util.ts';
 import * as path from 'path';
 
 function installDependenciesForLib(projectDir: string) {
@@ -40,9 +33,8 @@ async function startServeApp(projectFolder: string) {
     const projectDir = absProjectPath(projectFolder);
     const distDir = path.join(projectDir, 'dist');
     const { url, server } = await startServe(distDir);
-    return { url, stopServe: () => stop(server) }
+    return { url, stopServe: () => stop(server) };
 }
-
 
 function prepareLib(projectFolder: string) {
     const projectRoot = absProjectPath(projectFolder);

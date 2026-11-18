@@ -1,4 +1,4 @@
-const runTest = require('./_helper').runTest
+const runTest = require('./_helper').runTest;
 
 describe('带有装饰器的类添加$$id属性', () => {
     it('没有装饰器的类，不添加$$id', async () => {
@@ -10,7 +10,7 @@ export default Btn;
         `;
         await runTest(sourceCode, (outputCode) => {
             expect(outputCode).not.toContain('$$id');
-        })
+        });
     });
 
     it('有装饰器的类，会添加$$id属性', async () => {
@@ -30,7 +30,7 @@ export default Btn;
         `;
         await runTest(sourceCode, (outputCode) => {
             expect(outputCode).toContain('$$id = "Btn"');
-        })
+        });
     });
 
     it('有装饰器的类，已经存在$$id，则不做处理', async () => {
@@ -54,9 +54,8 @@ export default Btn;
         await runTest(sourceCode, (outputCode) => {
             expect(outputCode).toContain("$$id = 'dontModify'");
             expect(outputCode).not.toContain("$$id = 'Btn'");
-        })
+        });
     });
-
 
     it('有装饰器的类，已经存在$$id，但不是字符串字面量，打包报错', async () => {
         let threeError = '';
@@ -85,7 +84,7 @@ export default Btn;
                 threeError = error[0].message;
             }
         }
-        expect(threeError).toContain("想要为类Btn自定义\"$$id\"，值必须是字符串字面量");
+        expect(threeError).toContain('想要为类Btn自定义"$$id"，值必须是字符串字面量');
     });
 
     it('有装饰器的类，已经存在$$id，但使用空字符串，打包报错', async () => {
@@ -115,6 +114,6 @@ export default Btn;
                 threeError = error[0].message;
             }
         }
-        expect(threeError).toContain("想要为类Btn自定义\"$$id\"，值不能是空字符串");
+        expect(threeError).toContain('想要为类Btn自定义"$$id"，值不能是空字符串');
     });
-})
+});

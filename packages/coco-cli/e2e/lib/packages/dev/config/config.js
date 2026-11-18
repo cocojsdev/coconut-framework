@@ -1,9 +1,9 @@
 const config = {
-  "webpack": {
-    "output": {
-      publicPath: '/',
-    }
-  }
-}
+    webpack: {
+        output: {
+            publicPath: '/',
+        },
+    },
+};
 
 export default config;

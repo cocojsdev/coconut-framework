@@ -12,7 +12,7 @@ class WebpackBuilder {
 
     public async startServer() {
         if (this.stopDev) {
-            console.warn('已经启动了一个 dev 服务了。')
+            console.warn('已经启动了一个 dev 服务了。');
             return;
         }
         const config = await getWebpackConfig('dev');

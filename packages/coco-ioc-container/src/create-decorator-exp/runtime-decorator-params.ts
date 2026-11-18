@@ -1,6 +1,9 @@
 import { type Field, type Kind } from './decorator-context';
 import type { UserDecoratorParams } from './user-decorator-params';
-import { getNotCalledDecorateSelfPlaceholderClassList, getPlaceholderClassMap2RealMetadataClass } from './create-decorator-exp-options';
+import {
+    getNotCalledDecorateSelfPlaceholderClassList,
+    getPlaceholderClassMap2RealMetadataClass,
+} from './create-decorator-exp-options';
 import { createDiagnose, DiagnoseCode, stringifyDiagnose } from 'shared';
 import { isCocoClass } from '../share/util.ts';
 

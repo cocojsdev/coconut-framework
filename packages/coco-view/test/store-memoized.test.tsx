@@ -152,7 +152,7 @@ describe('@store和@memoized联动功能', () => {
             label = () => {
                 fn();
                 return this.userInfo?.name;
-            }
+            };
 
             render() {
                 return (
@@ -226,7 +226,7 @@ describe('@store和@memoized联动功能', () => {
             userInfo: UserInfo;
 
             @memoized()
-            label = function() {
+            label = function () {
                 fn();
                 return this.userInfo?.name;
             };
@@ -376,7 +376,7 @@ describe('@store和@memoized联动功能', () => {
             label = () => {
                 fn();
                 return this.userInfo?.name;
-            }
+            };
 
             render() {
                 return <h1 onClick={this.notShowColon}>展示:{this.label()}</h1>;
@@ -444,7 +444,7 @@ describe('@store和@memoized联动功能', () => {
             }
 
             @memoized()
-            label = function() {
+            label = function () {
                 fn();
                 return this.userInfo?.name;
             };
@@ -607,13 +607,13 @@ describe('@store和@memoized联动功能', () => {
             name = () => {
                 fn1();
                 return this.userInfo?.name;
-            }
+            };
 
             @memoized()
             nameLabel = () => {
                 fn2();
                 return `${this.name()}，字孔明`;
-            }
+            };
 
             render() {
                 return (
@@ -691,7 +691,7 @@ describe('@store和@memoized联动功能', () => {
             userInfo: UserInfo;
 
             @memoized()
-            name = function() {
+            name = function () {
                 fn1();
                 return this.userInfo?.name;
             };

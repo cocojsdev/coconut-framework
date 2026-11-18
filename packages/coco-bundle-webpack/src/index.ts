@@ -1,3 +1,3 @@
 import bundle, { startDev } from './bundle';
 
-export { startDev, bundle }
+export { startDev, bundle };

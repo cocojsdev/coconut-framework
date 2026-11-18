@@ -5,11 +5,10 @@
  * 但注意store组件对应的fiber对象不会添加到fiber树中，即不会影响fiber树的形状和节点链接关系。
  */
 import { getMvcApi } from './common-api';
-import { enqueueConcurrentClassUpdate } from "../ReactFiberConcurrentUpdate";
+import { enqueueConcurrentClassUpdate } from '../ReactFiberConcurrentUpdate';
 import { processUpdateQueue } from '../ReactFiberClassUpdateQueue';
 import { initializeUpdateQueue, createUpdate } from '../ReactFiberClassUpdateQueue';
 import { get, NAME, reactiveAssignField, createDiagnose, DiagnoseCode, stringifyDiagnose } from 'shared';
-
 
 const fiberField = '_fiber';
 const updaterField = 'updater'; // 类比react组件的updater
@@ -52,8 +51,8 @@ const storeComponentUpdater = {
                 scheduleUpdateOnFiber(root, viewComponentFiber, viewInstance);
             }
         }
-    }
-}
+    },
+};
 
 function reactiveStoreField(ctor, viewComponent) {
     const { application } = getMvcApi();
@@ -72,7 +71,7 @@ function reactiveStoreField(ctor, viewComponent) {
                 },
                 set() {
                     console.error('store实例在初始化之后不允许修改');
-                }
+                },
             });
         }
     });
@@ -120,7 +119,7 @@ function createFiber(storeInstance) {
             prev[field] = storeInstance[field];
             return prev;
         }, {}),
-    }
+    };
 }
 
 /**
@@ -130,7 +129,7 @@ function processUpdateQueueForStore(ctor, instance) {
     const { application } = getMvcApi();
     const stores = getAutowiredStores(ctor, instance);
     if (stores.length > 0) {
-        stores.forEach(function(store) {
+        stores.forEach(function (store) {
             processUpdateQueue(store[fiberField], {}, store);
             // assign new value
             const newState = store[fiberField].memoizedState;
@@ -140,7 +139,7 @@ function processUpdateQueueForStore(ctor, instance) {
             for (const field of fields) {
                 store[reactiveAssignField(field)] = newState[field];
             }
-        })
+        });
     }
 }
 

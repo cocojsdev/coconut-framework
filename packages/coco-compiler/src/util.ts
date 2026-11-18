@@ -173,10 +173,7 @@ function isFunctionType(type?: ts.TypeNode): boolean {
 function extractIdentifierFromType(type: ts.TypeNode): ts.Identifier | undefined {
     if (ts.isTypeReferenceNode(type)) {
         if (ts.isIdentifier(type.typeName)) {
-            if (
-                wrapperClassName.includes(type.typeName.text) ||
-                innerClassName.includes(type.typeName.text)
-            ) {
+            if (wrapperClassName.includes(type.typeName.text) || innerClassName.includes(type.typeName.text)) {
                 return ts.factory.createIdentifier('undefined');
             }
             return ts.factory.createIdentifier(type.typeName.text);
@@ -191,11 +188,7 @@ function extractIdentifierFromType(type: ts.TypeNode): ts.Identifier | undefined
         type.kind === ts.SyntaxKind.SymbolKeyword
     ) {
         return ts.factory.createIdentifier('undefined');
-    } else if (
-        isObjectType(type) ||
-        isTupleArray(type) ||
-        isFunctionType(type)
-    ) {
+    } else if (isObjectType(type) || isTupleArray(type) || isFunctionType(type)) {
         return ts.factory.createIdentifier('undefined');
     }
 

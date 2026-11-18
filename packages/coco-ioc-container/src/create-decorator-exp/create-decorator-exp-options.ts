@@ -17,15 +17,23 @@ type ComponentClassPostConstructFn = (metadata: Metadata, application: Applicati
  * @param application - 全局的application对象
  * @param target - 被装饰字段或方法
  */
-type ComponentFieldPostConstructFn = (metadata: Metadata, application: Application, target: {name: Field, kind: typeof KindField }) => void;
+type ComponentFieldPostConstructFn = (
+    metadata: Metadata,
+    application: Application,
+    target: { name: Field; kind: typeof KindField }
+) => void;
 /**
  * @public
  */
-type ComponentMethodPostConstructFn = (metadata: Metadata, application: Application, target: {name: Field, kind: typeof KindMethod }) => void;
+type ComponentMethodPostConstructFn = (
+    metadata: Metadata,
+    application: Application,
+    target: { name: Field; kind: typeof KindMethod }
+) => void;
 type ComponentGetterPostConstructFn = (
     metadata: Metadata,
     application: Application,
-    target: { name: Field; kind: typeof KindGetter },
+    target: { name: Field; kind: typeof KindGetter }
 ) => void;
 
 type ComponentPostConstruct =
@@ -58,9 +66,11 @@ if (!globalObject[decoratorOptionsKey]) {
 // 元数据类 <--> 装饰器选项
 const metadataDecoratorOptions: Map<Class<any>, CreateDecoratorExpOption> = globalObject[decoratorOptionsKey].metadata;
 // 占位的元数据类 <--> 装饰器选项
-const placeholderDecoratorOptions: Map<Class<any>, CreateDecoratorExpOption> = globalObject[decoratorOptionsKey].placeholder;
+const placeholderDecoratorOptions: Map<Class<any>, CreateDecoratorExpOption> = globalObject[decoratorOptionsKey]
+    .placeholder;
 // 占位的元数据类 -> 真实的元数据类
-const placeholderClassMap2RealMetadataClass: Map<Class<any>, Class<any>> = globalObject[decoratorOptionsKey].placeholderClassMap2RealMetadataClass;
+const placeholderClassMap2RealMetadataClass: Map<Class<any>, Class<any>> = globalObject[decoratorOptionsKey]
+    .placeholderClassMap2RealMetadataClass;
 // 创建后未使用且未绑定真实元数据类的占位元数据类
 const notCalledDecorateSelfPlaceholderClassList: Class<any>[] = [];
 

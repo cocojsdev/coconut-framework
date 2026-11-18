@@ -6,6 +6,6 @@
         "moduleResolution": "node",
         "allowSyntheticDefaultImports": true,
         "jsx": "preserve",
-        "resolveJsonModule": true,
+        "resolveJsonModule": true
     }
 }

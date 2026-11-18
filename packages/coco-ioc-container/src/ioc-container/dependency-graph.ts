@@ -7,7 +7,7 @@ import { createDiagnose, DiagnoseCode, printDiagnose, stringifyDiagnose } from '
 
 enum InjectType {
     'constructor' = 'c',
-    'autowired' = 'a'
+    'autowired' = 'a',
 }
 
 class DependencyGraph {
@@ -16,10 +16,10 @@ class DependencyGraph {
     // 已经完成newComponent的ioc组件
     private earlyCreate = new Set<IocComDef<any>>();
     // 当前实例化路径
-    private stack: Array<{ targetDef: IocComDef<any>; instantiateDef: IocComDef<any>, injectType?: InjectType }> = [];
+    private stack: Array<{ targetDef: IocComDef<any>; instantiateDef: IocComDef<any>; injectType?: InjectType }> = [];
 
-    private injectStr (type?: InjectType) {
-        const s = type === InjectType.constructor ? '-c->' : type ===  InjectType.autowired ? '-a->' : '';
+    private injectStr(type?: InjectType) {
+        const s = type === InjectType.constructor ? '-c->' : type === InjectType.autowired ? '-a->' : '';
         return s ? `${s} ` : s;
     }
 
@@ -39,11 +39,8 @@ class DependencyGraph {
                         `${this.injectStr(i.injectType)}${i.instantiateDef.cls.name}${i.targetDef !== i.instantiateDef ? `{${i.targetDef.cls.name}}` : ''}`
                 )
                 .join(' ');
-                const diagnose = createDiagnose(
-                    DiagnoseCode.CO10013,
-                    loopDependencyInfo,
-                );
-                throw new Error(stringifyDiagnose(diagnose));
+            const diagnose = createDiagnose(DiagnoseCode.CO10013, loopDependencyInfo);
+            throw new Error(stringifyDiagnose(diagnose));
         }
         this.creating.add(instantiateDefinition);
         this.stack.push({ instantiateDef: instantiateDefinition, targetDef: targetDefinition, injectType });
@@ -68,5 +65,5 @@ class DependencyGraph {
     }
 }
 
-export { InjectType }
-export default DependencyGraph
+export { InjectType };
+export default DependencyGraph;

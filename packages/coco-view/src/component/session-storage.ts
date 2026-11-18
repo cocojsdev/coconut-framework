@@ -1,4 +1,4 @@
-import sessionStorageDecorator from "../decorator/session-storage";
+import sessionStorageDecorator from '../decorator/session-storage';
 
 @sessionStorageDecorator()
 class SessionStorage {

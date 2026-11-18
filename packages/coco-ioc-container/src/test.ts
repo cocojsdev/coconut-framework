@@ -31,4 +31,10 @@ function checkClassMetadataAsExpected(
     return isEqual(classMetadataList, expectedMetadataList);
 }
 
-export { MetadataRepository, checkClassMetadataAsExpected, createDecoratorExpFactory, initDecoratorParamModule, instantiateMetadata };
+export {
+    MetadataRepository,
+    checkClassMetadataAsExpected,
+    createDecoratorExpFactory,
+    initDecoratorParamModule,
+    instantiateMetadata,
+};

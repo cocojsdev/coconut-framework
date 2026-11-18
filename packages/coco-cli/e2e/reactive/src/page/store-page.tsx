@@ -6,7 +6,6 @@ import LightThemeBtn from '@/view/light-theme-btn';
 @route('/store')
 @page()
 class StorePage {
-
     @autowired()
     theme: Theme;
 
