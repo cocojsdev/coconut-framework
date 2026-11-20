@@ -6,7 +6,7 @@ const innerClassName = ['Object', 'Symbol', 'Array', 'Map', 'Set', 'Function'];
 interface DecoratorInfo {
     name: string;
     call?: ts.CallExpression;
-    isDecorateSelf?: boolean;
+    isBind?: boolean;
 }
 
 function getDecoratorInfo(decorator: ts.Decorator): DecoratorInfo {
@@ -18,10 +18,10 @@ function getDecoratorInfo(decorator: ts.Decorator): DecoratorInfo {
         }
         if (
             ts.isPropertyAccessExpression(callee) &&
-            callee.name.text === 'decorateSelf' &&
+            callee.name.text === 'bind' &&
             ts.isIdentifier(callee.expression)
         ) {
-            return { name: callee.expression.text, call: expression, isDecorateSelf: true };
+            return { name: callee.expression.text, call: expression, isBind: true };
         }
     }
     if (ts.isIdentifier(expression)) {
@@ -29,10 +29,10 @@ function getDecoratorInfo(decorator: ts.Decorator): DecoratorInfo {
     }
     if (
         ts.isPropertyAccessExpression(expression) &&
-        expression.name.text === 'decorateSelf' &&
+        expression.name.text === 'bind' &&
         ts.isIdentifier(expression.expression)
     ) {
-        return { name: expression.expression.text, isDecorateSelf: true };
+        return { name: expression.expression.text, isBind: true };
     }
     throw new Error('AOT 编译暂不支持复杂的装饰器表达式，请使用标识符形式调用装饰器，例如 @component()。');
 }

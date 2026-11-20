@@ -4,7 +4,7 @@ import target, { Type } from '../target';
 /**
  * @public
  */
-@target.decorateSelf([Type.Class])
+@target.bind([Type.Class])
 class Target extends Metadata {
     static Type = Type;
 

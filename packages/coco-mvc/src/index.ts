@@ -21,7 +21,6 @@ export {
     Value,
     value,
     createDecoratorExp,
-    createPlaceholderDecoratorExp,
     bindPlaceholderMetadataClass,
     registerComponent,
     getRegistry,

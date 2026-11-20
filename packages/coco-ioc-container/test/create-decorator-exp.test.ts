@@ -4,7 +4,6 @@ describe('create-decorator-exp:createDecoratorExp', () => {
     let Application;
     let application;
     let createDecoratorExp;
-    let createPlaceholderDecoratorExp;
 
     beforeEach(async () => {
         cocoMvc = await import('@cocojs/mvc');
@@ -12,7 +11,6 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         Application = cocoMvc.Application;
         application = new Application();
         createDecoratorExp = cocoMvc.createDecoratorExp;
-        createPlaceholderDecoratorExp = cocoMvc.createPlaceholderDecoratorExp;
     });
 
     afterEach(() => {
@@ -34,11 +32,11 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         expect(errorMsg).toBe('CO10014：元数据类 M 创建了不止一个装饰器，每个元数据类只能创建一个对应的装饰器。');
     });
 
-    test('和createPlaceholderDecoratorExp使用同一个元数据类创建装饰器，会报错', () => {
+    test('和占位装饰器使用同一个元数据类创建装饰器，会报错', () => {
         let errorMsg = '';
 
-        const d = createPlaceholderDecoratorExp();
-        @d.decorateSelf()
+        const d = createDecoratorExp();
+        @d.bind()
         class M extends Metadata {}
         try {
             createDecoratorExp(M);
@@ -93,15 +91,11 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         expect(shouldThrowError).toBe(true);
     });
 
-    test('createDecoratorExp第一个参数不能使用对象', () => {
-        let shouldThrowError = false;
-        try {
-            // @ts-ignore
-            createDecoratorExp({});
-        } catch (e) {
-            shouldThrowError = true;
-        }
-        expect(shouldThrowError).toBe(true);
+    test('第一个参数可以省略，直接传选项对象创建占位装饰器', () => {
+        const d = createDecoratorExp({ componentPostConstruct: () => {} });
+
+        expect(d.$$isPlaceholderDecoratorExp).toBe(true);
+        expect(d.$$placeholderMetadataClass).toBe(d.$$metadataClass);
     });
 
     test('createDecoratorExp第一个参数不能使用函数', () => {
@@ -127,10 +121,10 @@ describe('create-decorator-exp:createDecoratorExp', () => {
     });
 });
 
-describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
+describe('create-decorator-exp:createDecoratorExp placeholder', () => {
     let cocoMvc;
     let Metadata;
-    let createPlaceholderDecoratorExp;
+    let createDecoratorExp;
     let Application;
     let application;
     let target;
@@ -140,7 +134,7 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     beforeEach(async () => {
         cocoMvc = await import('@cocojs/mvc');
         Metadata = cocoMvc.Metadata;
-        createPlaceholderDecoratorExp = cocoMvc.createPlaceholderDecoratorExp;
+        createDecoratorExp = cocoMvc.createDecoratorExp;
         target = cocoMvc.target;
         Target = cocoMvc.Target;
         Application = cocoMvc.Application;
@@ -161,11 +155,11 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     test('一个元数据创建多个装饰器会报错', () => {
         let errorMsg = '';
         try {
-            const d1 = createPlaceholderDecoratorExp();
-            const d2 = createPlaceholderDecoratorExp();
+            const d1 = createDecoratorExp();
+            const d2 = createDecoratorExp();
 
-            @d1.decorateSelf()
-            @d2.decorateSelf()
+            @d1.bind()
+            @d2.bind()
             class M extends Metadata {}
         } catch (error) {
             errorMsg = error.message;
@@ -174,15 +168,15 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     });
 
     test('2个占位的装饰器，相互装饰，也不会报错', () => {
-        const d1 = createPlaceholderDecoratorExp();
-        const d2 = createPlaceholderDecoratorExp();
+        const d1 = createDecoratorExp();
+        const d2 = createDecoratorExp();
 
-        @d1.decorateSelf()
+        @d1.bind()
         @d2()
         @target([Target.Type.Class])
         class M extends Metadata {}
 
-        @d2.decorateSelf()
+        @d2.bind()
         @d1()
         @target([Target.Type.Class])
         class M2 extends Metadata {}
@@ -193,9 +187,9 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
     test('placeholder 参数解析时合并 componentPostConstruct 选项', () => {
         const component = cocoMvc.component;
         const componentPostConstruct = jest.fn();
-        const d = createPlaceholderDecoratorExp({ componentPostConstruct });
+        const d = createDecoratorExp({ componentPostConstruct });
 
-        @d.decorateSelf()
+        @d.bind()
         @target([Target.Type.Class])
         class M extends Metadata {}
 
@@ -211,9 +205,9 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
         expect(componentPostConstruct.mock.instances[0]).toBe(button);
     });
 
-    test('使用了placeholder装饰器，但是装饰器本身没有调用decorateSelf函数，直接报错', () => {
+    test('使用了placeholder装饰器，但是装饰器本身没有调用bind函数，直接报错', () => {
         let errorMsg = '';
-        const d = createPlaceholderDecoratorExp();
+        const d = createDecoratorExp();
         @d()
         class M extends Metadata {}
 
@@ -222,24 +216,24 @@ describe('create-decorator-exp:createPlaceholderDecoratorExp', () => {
         } catch (error) {
             errorMsg = error.message;
         }
-        expect(errorMsg).toBe('CO10021：M 类存在一个占位装饰器，但是没有使用decorateSelf装饰器关联真正的元数据类。');
+        expect(errorMsg).toBe('CO10021：M 类存在一个占位装饰器，但是没有使用bind装饰器关联真正的元数据类。');
     });
 
-    test('没有使用placeholder装饰器，但是装饰器本身也没有调用decorateSelf函数，需要打印警告信息', () => {
-        createPlaceholderDecoratorExp();
+    test('没有使用placeholder装饰器，但是装饰器本身也没有调用bind函数，需要打印警告信息', () => {
+        createDecoratorExp();
 
         application.start();
         expect(consoleWarnSpy).toHaveBeenCalledWith(
-            'CO10020：有一个占位装饰器没有使用decorateSelf关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
+            'CO10020：有一个占位装饰器没有使用bind关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
         );
     });
 
-    test('decorateSelf 保留函数形状，运行时执行直接报错', () => {
-        const d = createPlaceholderDecoratorExp();
+    test('bind 保留函数形状，运行时执行直接报错', () => {
+        const d = createDecoratorExp();
 
-        expect(typeof d.decorateSelf).toBe('function');
-        expect(() => d.decorateSelf()(class M extends Metadata {}, { kind: cocoMvc.KindClass })).toThrow(
-            'decorateSelf 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
+        expect(typeof d.bind).toBe('function');
+        expect(() => d.bind()(class M extends Metadata {}, { kind: cocoMvc.KindClass })).toThrow(
+            'bind 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
         );
     });
 });

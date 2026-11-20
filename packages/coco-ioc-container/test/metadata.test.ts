@@ -307,7 +307,6 @@ describe('validate', () => {
     let Application;
     let application;
     let createDecoratorExp;
-    let createPlaceholderDecoratorExp;
     let consoleErrorSpy;
     beforeEach(async () => {
         cocoMvc = await import('@cocojs/mvc');
@@ -321,7 +320,6 @@ describe('validate', () => {
         bind = cocoMvc.bind;
         target = cocoMvc.target;
         createDecoratorExp = cocoMvc.createDecoratorExp;
-        createPlaceholderDecoratorExp = cocoMvc.createPlaceholderDecoratorExp;
         Application = cocoMvc.Application;
         application = new Application();
         cocoMvc.registerMvcApi(application);
@@ -481,18 +479,18 @@ describe('validate', () => {
     });
 
     test('元数据类如果添加了大于1个不同的类装饰器时，元数据类就不是组件元数据类，对应的装饰器就不是组件装饰器', () => {
-        const t1 = createPlaceholderDecoratorExp();
-        const log = createPlaceholderDecoratorExp();
+        const t1 = createDecoratorExp();
+        const log = createDecoratorExp();
 
         @component()
         @target([Target.Type.Class])
-        @t1.decorateSelf()
+        @t1.bind()
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.decorateSelf()
+        @log.bind()
         class Log extends Metadata {}
 
         @log()
@@ -543,25 +541,25 @@ describe('validate', () => {
     });
 
     test('元数据类如果添加了大于 1 个组件装饰器，但是刚好只有一个组件装饰器是合法的，则元数据类是组件元数据类，对应的装饰器还是组件装饰器', () => {
-        const t1 = createPlaceholderDecoratorExp();
-        const log = createPlaceholderDecoratorExp();
-        const oneComponent = createPlaceholderDecoratorExp();
+        const t1 = createDecoratorExp();
+        const log = createDecoratorExp();
+        const oneComponent = createDecoratorExp();
         @component()
         @target([Target.Type.Class])
-        @t1.decorateSelf()
+        @t1.bind()
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.decorateSelf()
+        @log.bind()
         class Log extends Metadata {}
 
         // 虽然IsComponent有 2 个类装饰器，但是@log不是合法的，所以IsComponent是组件元数据类
         @log()
         @component()
         @target([Target.Type.Class])
-        @oneComponent.decorateSelf()
+        @oneComponent.bind()
         class OneComponent extends Metadata {}
 
         @oneComponent()
@@ -579,16 +577,16 @@ describe('validate', () => {
     });
 
     test('2个组件装饰器出现了循环依赖，那么路径上的所有组件装饰器都不是组件元数据类', () => {
-        const t1 = createPlaceholderDecoratorExp();
-        const t2 = createPlaceholderDecoratorExp();
+        const t1 = createDecoratorExp();
+        const t2 = createDecoratorExp();
         @component()
-        @t1.decorateSelf()
+        @t1.bind()
         @t2()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.decorateSelf()
+        @t2.bind()
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
@@ -598,22 +596,22 @@ describe('validate', () => {
     });
 
     test('3个组件装饰器出现了循环依赖，那么路径上的所有组件装饰器都不是组件元数据类', () => {
-        const t1 = createPlaceholderDecoratorExp();
-        const t2 = createPlaceholderDecoratorExp();
-        const t3 = createPlaceholderDecoratorExp();
+        const t1 = createDecoratorExp();
+        const t2 = createDecoratorExp();
+        const t3 = createDecoratorExp();
         @component()
-        @t1.decorateSelf()
+        @t1.bind()
         @t3()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.decorateSelf()
+        @t2.bind()
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
         @t2()
-        @t3.decorateSelf()
+        @t3.bind()
         @target([Target.Type.Class])
         class T3 extends Metadata {}
 

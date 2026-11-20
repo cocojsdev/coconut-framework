@@ -69,7 +69,7 @@ class ComponentMetadataClass {
             // 遍历所有被装饰器的元数据类，将自己添加为被装饰器类的组件装饰器
             const beDecoratedClasses = decorateTree.get(current) || new Set<Class<Metadata>>();
             for (const beDecoratedClass of beDecoratedClasses) {
-                // 忽略自己装饰自己的情况（decorateSelf），因为这不算是组件装饰器
+                // 忽略自己装饰自己的情况（bind），因为这不算是组件装饰器
                 if (beDecoratedClass === current) {
                     // 避免自引用导致的无限循环
                     if (!visited.has(beDecoratedClass)) {

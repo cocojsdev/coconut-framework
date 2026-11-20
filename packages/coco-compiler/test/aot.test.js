@@ -23,17 +23,17 @@ describe('AOT 装饰器转换', () => {
         expect(output).toContain('isPlaceholderDecoratorExp: logged.$$isPlaceholderDecoratorExp');
     });
 
-    it('把 decorateSelf 转换为元数据类绑定和注册调用', () => {
+    it('把 bind 转换为元数据类绑定和注册调用', () => {
         const result = compileTs({
             'index.ts': `
                 const param = ['class'];
-                @target.decorateSelf(param)
+                @target.bind(param)
                 class TargetMetadata {}
             `,
         });
 
         const output = getOutput(result);
-        expect(output).not.toContain('@target.decorateSelf');
+        expect(output).not.toContain('@target.bind');
         expect(output).toContain('import { bindPlaceholderMetadataClass } from "@cocojs/mvc"');
         expect(output).toContain('bindPlaceholderMetadataClass(target, TargetMetadata);');
         expect(output).toContain('metadataClass: TargetMetadata, metadataParam: param');

@@ -18,7 +18,7 @@ export type UserDecoratorParams = {
     metadataClass: Class<any>;
     metadataParam: any;
     field?: Field;
-    /** 是否是 createPlaceholderDecoratorExp 创建的占位装饰器 */
+    /** 是否是占位装饰器，即 createDecoratorExp 未传元数据类时创建的装饰器 */
     isPlaceholderDecoratorExp: boolean;
 };
 

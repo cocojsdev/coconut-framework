@@ -31,7 +31,7 @@ describe('AOT registry', () => {
     });
 
     test('先注册再绑定时，initDecoratorParamModule 替换占位元数据类', () => {
-        const d = cocoMvc.createPlaceholderDecoratorExp();
+        const d = cocoMvc.createDecoratorExp();
         class RealMetadata extends cocoMvc.Metadata {}
         class Button {
             static $$id = 'Button';
@@ -61,7 +61,7 @@ describe('AOT registry', () => {
     });
 
     test('先绑定再注册时，userDecoratorParams仍保存占位类，initDecoratorParamModule 统一替换', () => {
-        const d = cocoMvc.createPlaceholderDecoratorExp();
+        const d = cocoMvc.createDecoratorExp();
         class RealMetadata extends cocoMvc.Metadata {}
         class Button {
             static $$id = 'Button';
