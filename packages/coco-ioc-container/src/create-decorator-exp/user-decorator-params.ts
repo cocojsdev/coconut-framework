@@ -38,6 +38,9 @@ function getGlobalRegistry(): Map<Class<any>, UserDecoratorParams[]> {
 
 /**
  * 全局静态注册函数。编译期由 coco-compiler 注入到每个源文件末尾。
+ * 源码中类、字段、方法、getter 上的装饰器经 AOT 编译后统一转换为对它的调用，
+ * 用于保存原始装饰器参数。
+ * `@X.decorateSelf(...)` 除注册自身参数外，还会额外生成 bindPlaceholderMetadataClass 调用。
  * @public
  */
 export function registerComponent(cls: Class<any>, params: UserDecoratorParams[]): void {

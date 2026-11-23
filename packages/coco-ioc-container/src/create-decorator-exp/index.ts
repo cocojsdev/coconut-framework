@@ -12,7 +12,7 @@ import {
 } from './decorator-context';
 import {
     type DecoratorExp,
-    type DecoratorExpWithBind,
+    type DecoratorExpWithDecoratorSelf,
     createDecoratorExp,
     createDecoratorExpFactory,
 } from './create-decorator-exp-factory';
@@ -32,7 +32,7 @@ export {
     KindAccessor,
     type Kind,
     type DecoratorExp,
-    type DecoratorExpWithBind,
+    type DecoratorExpWithDecoratorSelf,
     createDecoratorExp,
     createDecoratorExpFactory,
 };

@@ -484,13 +484,13 @@ describe('validate', () => {
 
         @component()
         @target([Target.Type.Class])
-        @t1.bind()
+        @t1.decorateSelf()
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.bind()
+        @log.decorateSelf()
         class Log extends Metadata {}
 
         @log()
@@ -546,20 +546,20 @@ describe('validate', () => {
         const oneComponent = createDecoratorExp();
         @component()
         @target([Target.Type.Class])
-        @t1.bind()
+        @t1.decorateSelf()
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.bind()
+        @log.decorateSelf()
         class Log extends Metadata {}
 
         // 虽然IsComponent有 2 个类装饰器，但是@log不是合法的，所以IsComponent是组件元数据类
         @log()
         @component()
         @target([Target.Type.Class])
-        @oneComponent.bind()
+        @oneComponent.decorateSelf()
         class OneComponent extends Metadata {}
 
         @oneComponent()
@@ -580,13 +580,13 @@ describe('validate', () => {
         const t1 = createDecoratorExp();
         const t2 = createDecoratorExp();
         @component()
-        @t1.bind()
+        @t1.decorateSelf()
         @t2()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.bind()
+        @t2.decorateSelf()
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
@@ -600,18 +600,18 @@ describe('validate', () => {
         const t2 = createDecoratorExp();
         const t3 = createDecoratorExp();
         @component()
-        @t1.bind()
+        @t1.decorateSelf()
         @t3()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.bind()
+        @t2.decorateSelf()
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
         @t2()
-        @t3.bind()
+        @t3.decorateSelf()
         @target([Target.Type.Class])
         class T3 extends Metadata {}
 

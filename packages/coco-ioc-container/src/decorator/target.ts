@@ -4,7 +4,7 @@ import {
     KindField,
     KindMethod,
     KindGetter,
-    DecoratorExpWithBind,
+    DecoratorExpWithDecoratorSelf,
 } from '../create-decorator-exp';
 
 /**
@@ -20,6 +20,6 @@ export enum Type {
 /**
  * @public
  */
-const target: DecoratorExpWithBind<Type[]> = createDecoratorExp<Type[]>();
+const target: DecoratorExpWithDecoratorSelf<Type[]> = createDecoratorExp<Type[]>();
 
 export default target;

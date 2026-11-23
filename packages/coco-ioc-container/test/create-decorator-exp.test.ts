@@ -36,7 +36,7 @@ describe('create-decorator-exp:createDecoratorExp', () => {
         let errorMsg = '';
 
         const d = createDecoratorExp();
-        @d.bind()
+        @d.decorateSelf()
         class M extends Metadata {}
         try {
             createDecoratorExp(M);
@@ -158,8 +158,8 @@ describe('create-decorator-exp:createDecoratorExp placeholder', () => {
             const d1 = createDecoratorExp();
             const d2 = createDecoratorExp();
 
-            @d1.bind()
-            @d2.bind()
+            @d1.decorateSelf()
+            @d2.decorateSelf()
             class M extends Metadata {}
         } catch (error) {
             errorMsg = error.message;
@@ -171,12 +171,12 @@ describe('create-decorator-exp:createDecoratorExp placeholder', () => {
         const d1 = createDecoratorExp();
         const d2 = createDecoratorExp();
 
-        @d1.bind()
+        @d1.decorateSelf()
         @d2()
         @target([Target.Type.Class])
         class M extends Metadata {}
 
-        @d2.bind()
+        @d2.decorateSelf()
         @d1()
         @target([Target.Type.Class])
         class M2 extends Metadata {}
@@ -189,7 +189,7 @@ describe('create-decorator-exp:createDecoratorExp placeholder', () => {
         const componentPostConstruct = jest.fn();
         const d = createDecoratorExp({ componentPostConstruct });
 
-        @d.bind()
+        @d.decorateSelf()
         @target([Target.Type.Class])
         class M extends Metadata {}
 
@@ -205,7 +205,7 @@ describe('create-decorator-exp:createDecoratorExp placeholder', () => {
         expect(componentPostConstruct.mock.instances[0]).toBe(button);
     });
 
-    test('使用了placeholder装饰器，但是装饰器本身没有调用bind函数，直接报错', () => {
+    test('使用了placeholder装饰器，但是装饰器本身没有调用decorateSelf函数，直接报错', () => {
         let errorMsg = '';
         const d = createDecoratorExp();
         @d()
@@ -216,24 +216,24 @@ describe('create-decorator-exp:createDecoratorExp placeholder', () => {
         } catch (error) {
             errorMsg = error.message;
         }
-        expect(errorMsg).toBe('CO10021：M 类存在一个占位装饰器，但是没有使用bind装饰器关联真正的元数据类。');
+        expect(errorMsg).toBe('CO10021：M 类存在一个占位装饰器，但是没有使用decorateSelf装饰器关联真正的元数据类。');
     });
 
-    test('没有使用placeholder装饰器，但是装饰器本身也没有调用bind函数，需要打印警告信息', () => {
+    test('没有使用placeholder装饰器，但是装饰器本身也没有调用decorateSelf函数，需要打印警告信息', () => {
         createDecoratorExp();
 
         application.start();
         expect(consoleWarnSpy).toHaveBeenCalledWith(
-            'CO10020：有一个占位装饰器没有使用bind关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
+            'CO10020：有一个占位装饰器没有使用decorateSelf关联具体的元数据类，如果不使用的话，直接删除这个装饰器。'
         );
     });
 
-    test('bind 保留函数形状，运行时执行直接报错', () => {
+    test('decorateSelf 保留函数形状，运行时执行直接报错', () => {
         const d = createDecoratorExp();
 
-        expect(typeof d.bind).toBe('function');
-        expect(() => d.bind()(class M extends Metadata {}, { kind: cocoMvc.KindClass })).toThrow(
-            'bind 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
+        expect(typeof d.decorateSelf).toBe('function');
+        expect(() => d.decorateSelf()(class M extends Metadata {}, { kind: cocoMvc.KindClass })).toThrow(
+            'decorateSelf 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。'
         );
     });
 });

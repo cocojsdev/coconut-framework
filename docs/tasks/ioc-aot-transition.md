@@ -64,7 +64,20 @@ registerComponent(Button, [
 
 ### 占位装饰器
 
-`createDecoratorExp` 未传元数据类时会创建占位装饰器，并在装饰器函数上记录占位元数据类。AOT 将 `@X.bind(...)` 编译为 `bindPlaceholderMetadataClass(X, MetadataClass)`。
+`createDecoratorExp` 同时承担普通装饰器和占位装饰器的创建，不再提供 `createPlaceholderDecoratorExp`：
+
+```ts
+// 直接绑定元数据类
+const service = createDecoratorExp(ServiceMetadata, option?);
+
+// 省略元数据类，创建占位装饰器；选项对象可以直接作为唯一参数
+const target = createDecoratorExp<Type[]>();
+const log = createDecoratorExp({ componentPostConstruct });
+```
+
+普通装饰器返回 `DecoratorExp`，必定带有 `$$metadataClass` 和 `$$isPlaceholderDecoratorExp`；占位装饰器返回 `DecoratorExpWithDecoratorSelf`，额外带有 `$$placeholderMetadataClass` 和 `decorateSelf`，`$$isPlaceholderDecoratorExp` 为 `true`。
+
+在正式的元数据类上使用 `@X.decorateSelf(...)` 关联真实元数据类。AOT 会为它同时生成 `registerComponent` 注册代码和 `bindPlaceholderMetadataClass(X, MetadataClass)` 调用。
 
 最终行为：
 
@@ -77,7 +90,7 @@ registerComponent(Button, [
 
 `classDecoratorModifyPrototype` 的原型修改方式已由 `componentPostConstruct` 替代。组件实例化后，容器读取装饰器选项并执行该钩子；`@view` 的 updater 也在此阶段初始化。
 
-运行时装饰器入口仅保留原有形状。未被 AOT 编译的 `doCreateDecoratorExp` 或 `bind` 如果实际执行，会直接提示先使用 `@cocojs/compiler` 编译。
+运行时装饰器入口仅保留原有形状。未被 AOT 编译的 `doCreateDecoratorExp` 或 `decorateSelf` 如果实际执行，会直接提示先使用 `@cocojs/compiler` 编译。
 
 ## 构建与测试接入
 

@@ -153,8 +153,8 @@ function createAotTransformerFactory(option: AotTransformerOption): ts.Transform
                 const classParams: ts.ObjectLiteralExpression[] = [];
                 for (const decorator of classDecorators) {
                     const decoratorInfo = getDecoratorInfo(decorator);
-                    if (decoratorInfo.isBind) {
-                        // bind 的 metadataClass 是被装饰类自身
+                    if (decoratorInfo.isDecorateSelf) {
+                        // decorateSelf 的 metadataClass 是被装饰类自身
                         classParams.push(
                             createParamsObjectLiteral(
                                 KindClass,
@@ -237,8 +237,8 @@ function createAotTransformerFactory(option: AotTransformerOption): ts.Transform
                     // 运行时装饰器按从下往上的顺序应用，注册顺序保持一致
                     for (const decorator of [...decorators].reverse()) {
                         const decoratorInfo = getDecoratorInfo(decorator);
-                        if (decoratorInfo.isBind) {
-                            throw new Error('AOT 编译暂不支持在成员上使用 bind。');
+                        if (decoratorInfo.isDecorateSelf) {
+                            throw new Error('AOT 编译暂不支持在成员上使用 decorateSelf。');
                         }
                         params.push(
                             createParamsObjectLiteral(
