@@ -1,5 +1,11 @@
 # IoC 元数据 AOT 过渡总结
 
+## 变更记录
+
+| 时间 | 变更原因 | commit id |
+| --- | --- | --- |
+| 2026-11-23 | 初始版本 | `ad4aec5` |
+
 > 状态：代码改造和验证均已完成。JIT 模式及运行时元数据收集路径已移除，应用、框架核心包、第三方库和 Jest 统一使用 AOT。
 >
 > 联合类型注入等后续能力单独跟踪，不属于本次过渡的未完成项。
@@ -26,6 +32,7 @@
 - 使用 `<装饰器标识符>.$$metadataClass` 引用元数据类，不维护装饰器名称映射表。
 - 原样保留装饰器参数表达式，在模块执行注册代码时求值，不做静态 JSON 约束。
 - 保持与运行时装饰器一致的从下往上注册顺序。
+- 识别 `@metadataFor(X)`，只生成 `bindPlaceholderMetadataClass(X, MetadataClass)` 调用，不产生注册参数；元数据类自身的常规装饰器仍生成 `registerComponent`，两者一一对应。
 - 从字段类型、工厂方法返回类型和构造函数参数类型补全依赖，并修正相关 import 和 `$$id`。
 
 简化产物如下：
@@ -75,9 +82,17 @@ const target = createDecoratorExp<Type[]>();
 const log = createDecoratorExp({ componentPostConstruct });
 ```
 
-普通装饰器返回 `DecoratorExp`，必定带有 `$$metadataClass` 和 `$$isPlaceholderDecoratorExp`；占位装饰器返回 `DecoratorExpWithDecoratorSelf`，额外带有 `$$placeholderMetadataClass` 和 `decorateSelf`，`$$isPlaceholderDecoratorExp` 为 `true`。
+普通装饰器返回 `DecoratorExp`，必定带有 `$$metadataClass` 和 `$$isPlaceholderDecoratorExp`；占位装饰器返回 `PlaceholderDecoratorExp`，额外带有 `$$placeholderMetadataClass`。
 
-在正式的元数据类上使用 `@X.decorateSelf(...)` 关联真实元数据类。AOT 会为它同时生成 `registerComponent` 注册代码和 `bindPlaceholderMetadataClass(X, MetadataClass)` 调用。
+占位装饰器需要关联真实元数据类时，在元数据类上同时添加 `@metadataFor(X)` 和常规装饰器：
+
+```ts
+@metadataFor(target)
+@target([Type.Class])
+class Target extends Metadata {}
+```
+
+AOT 对 `@metadataFor(X)` 只生成 `bindPlaceholderMetadataClass(X, MetadataClass)` 调用，对 `@target(...)` 生成常规 `registerComponent` 注册参数，两者一一对应。
 
 最终行为：
 
@@ -90,7 +105,7 @@ const log = createDecoratorExp({ componentPostConstruct });
 
 `classDecoratorModifyPrototype` 的原型修改方式已由 `componentPostConstruct` 替代。组件实例化后，容器读取装饰器选项并执行该钩子；`@view` 的 updater 也在此阶段初始化。
 
-运行时装饰器入口仅保留原有形状。未被 AOT 编译的 `doCreateDecoratorExp` 或 `decorateSelf` 如果实际执行，会直接提示先使用 `@cocojs/compiler` 编译。
+运行时装饰器入口仅保留原有形状。未被 AOT 编译的 `doCreateDecoratorExp` 或 `metadataFor` 如果实际执行，会直接提示先使用 `@cocojs/compiler` 编译。
 
 ## 构建与测试接入
 
@@ -106,6 +121,7 @@ const log = createDecoratorExp({ componentPostConstruct });
 - 装饰器参数保持运行时表达式，不在构建期执行。
 - 构造函数联合类型的自动注入语义尚未实现，见 `docs/tasks/todo.compiler-union-types.md`。
 - 非 `createDecoratorExp` 创建的装饰器没有 `$$metadataClass`，启动时会给出错误。
+- `@metadataFor(X)` 的参数必须直接写成装饰器表达式标识符或属性访问，不支持其他表达式；成员上使用 `metadataFor` 会报错。
 - 元数据类自身的实例化仍由现有元数据模块负责；本次只消除业务类的额外实例化。
 
 ## 主要文件
@@ -117,6 +133,7 @@ const log = createDecoratorExp({ componentPostConstruct });
 | `packages/coco-ioc-container/src/create-decorator-exp/user-decorator-params.ts` | `UserDecoratorParams`、全局注册表和 `registerComponent` |
 | `packages/coco-ioc-container/src/create-decorator-exp/runtime-decorator-params.ts` | `RuntimeDecoratorParams`、占位替换和运行时校验 |
 | `packages/coco-ioc-container/src/create-decorator-exp/create-decorator-exp-options.ts` | 装饰器选项和占位类关联 |
+| `packages/coco-ioc-container/src/decorator/metadata-for.ts` | `metadataFor` 装饰器表达式；未被 AOT 编译时直接报错 |
 | `packages/coco-ioc-container/src/create-decorator-exp/workflow.ts` | 启动时初始化装饰器参数并清理注册表 |
 | `packages/coco-ioc-container/src/application/application.ts` | 消费运行时参数并启动容器 |
 | `scripts/jest/transform.js` | Jest 的 AOT + Babel 转换链 |

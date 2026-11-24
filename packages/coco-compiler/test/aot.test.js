@@ -23,21 +23,20 @@ describe('AOT 装饰器转换', () => {
         expect(output).toContain('isPlaceholderDecoratorExp: logged.$$isPlaceholderDecoratorExp');
     });
 
-    it('把 decorateSelf 转换为元数据类绑定和注册调用', () => {
+    it('把 metadataFor 转换为元数据类绑定调用', () => {
         const result = compileTs({
             'index.ts': `
-                const param = ['class'];
-                @target.decorateSelf(param)
+                const target = () => {};
+                @metadataFor(target)
                 class TargetMetadata {}
             `,
         });
 
         const output = getOutput(result);
-        expect(output).not.toContain('@target.decorateSelf');
+        expect(output).not.toContain('@metadataFor');
         expect(output).toContain('import { bindPlaceholderMetadataClass } from "@cocojs/mvc"');
         expect(output).toContain('bindPlaceholderMetadataClass(target, TargetMetadata);');
-        expect(output).toContain('metadataClass: TargetMetadata, metadataParam: param');
-        expect(output).toContain('isPlaceholderDecoratorExp: false');
+        expect(output).not.toContain('registerComponent');
     });
 
     it('局部类的注册代码保留在原作用域内', () => {

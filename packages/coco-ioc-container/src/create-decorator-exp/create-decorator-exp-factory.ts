@@ -30,9 +30,8 @@ interface DecoratorExp {
     /** 是否是占位装饰器 */
     $$isPlaceholderDecoratorExp: boolean;
 }
-interface DecoratorExpWithDecoratorSelf<T extends any> {
+interface PlaceholderDecoratorExp<T extends any> {
     (userParam?: T): Decorator<DecoratorContext>;
-    decorateSelf: (userParam?: T) => Decorator<DecoratorContext>;
     /** 占位元数据类，initDecoratorParamModule 据此查找真实元数据类 */
     $$metadataClass: Class<any>;
     /** 是否是占位装饰器 */
@@ -46,7 +45,7 @@ function createDecoratorExpFactory() {
         isPlaceholderExp: boolean,
         metadataClass: MetadataClass<any>,
         option?: CreateDecoratorExpOption
-    ): DecoratorExp | DecoratorExpWithDecoratorSelf<any> {
+    ): DecoratorExp | PlaceholderDecoratorExp<any> {
         addCreateDecoratorOption(isPlaceholderExp, metadataClass, option);
         // TODO: 这里只校验直接创建装饰器的元数据类，可能遗漏占位装饰器绑定的元数据类；
         // 应改为在计算出所有运行时装饰器表达式及其元数据类之后统一校验。
@@ -63,16 +62,7 @@ function createDecoratorExpFactory() {
         }
 
         if (isPlaceholderExp) {
-            function decorateSelf(userParam: UserParam) {
-                return function (_beDecoratedCls: any, _context: C) {
-                    // decorateSelf 正常应由 AOT 编译期转换为 registerComponent 和
-                    // bindPlaceholderMetadataClass 调用，运行到这里说明代码未经 @cocojs/compiler 编译。
-                    throw new Error('decorateSelf 不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。');
-                };
-            }
-
-            const placeholderExp = doCreateDecoratorExp as unknown as DecoratorExpWithDecoratorSelf<any>;
-            placeholderExp.decorateSelf = decorateSelf;
+            const placeholderExp = doCreateDecoratorExp as unknown as PlaceholderDecoratorExp<any>;
             placeholderExp.$$metadataClass = metadataClass;
             placeholderExp.$$isPlaceholderDecoratorExp = true;
             placeholderExp.$$placeholderMetadataClass = metadataClass;
@@ -92,15 +82,15 @@ const doCreateDecoratorExp = createDecoratorExpFactory();
  * 使用元数据类创建一个装饰器函数。
  * 第一个参数传元数据类时直接绑定该元数据类；
  * 不传元数据类时创建占位装饰器，可以直接把选项对象作为唯一参数传入，
- * 之后需要在正式的元数据类上添加decorateSelf装饰器来关联真实的元数据类。
+ * 之后需要在正式的元数据类上添加 @metadataFor(X) 装饰器来关联真实的元数据类。
  * @public
  */
 function createDecoratorExp(metadataCls: Class<any>, option?: CreateDecoratorExpOption): DecoratorExp;
-function createDecoratorExp<T>(option?: CreateDecoratorExpOption): DecoratorExpWithDecoratorSelf<T>;
+function createDecoratorExp<T>(option?: CreateDecoratorExpOption): PlaceholderDecoratorExp<T>;
 function createDecoratorExp<T>(
     metadataClsOrOption?: Class<any> | CreateDecoratorExpOption,
     option?: CreateDecoratorExpOption
-): DecoratorExp | DecoratorExpWithDecoratorSelf<T> {
+): DecoratorExp | PlaceholderDecoratorExp<T> {
     if (typeof metadataClsOrOption === 'function') {
         const metadataCls = metadataClsOrOption;
         if (!isSubClassOf(metadataCls, Metadata)) {
@@ -113,21 +103,18 @@ function createDecoratorExp<T>(
                 stringifyDiagnose(createDiagnose(DiagnoseCode.CO10018, (metadataClsOrOption as any)?.name))
             );
         }
-        // 先提供一个默认的元数据类，再通过 decorateSelf 替换为真实的元数据类
+        // 先提供一个默认的元数据类，再通过 @metadataFor(X) 替换为真实的元数据类
         class PlaceholderMetadata extends Metadata {}
-        return doCreateDecoratorExp(true, PlaceholderMetadata, metadataClsOrOption) as DecoratorExpWithDecoratorSelf<T>;
+        return doCreateDecoratorExp(true, PlaceholderMetadata, metadataClsOrOption) as PlaceholderDecoratorExp<T>;
     }
 }
 
 /**
  * 建立占位元数据类与真实元数据类的关联。
- * 由 `@X.decorateSelf(...)` 经 AOT 编译后调用。
+ * 由 `@metadataFor(X)` 经 AOT 编译后调用。
  * @public
  */
-function bindPlaceholderMetadataClass(
-    decoratorExp: DecoratorExpWithDecoratorSelf<any>,
-    metadataClass: Class<any>
-): void {
+function bindPlaceholderMetadataClass(decoratorExp: PlaceholderDecoratorExp<any>, metadataClass: Class<any>): void {
     addPlaceholderClassToRealMetadataClassRelation(decoratorExp.$$placeholderMetadataClass, metadataClass);
     checkIfMetadataCreateMoreThenOneDecorator(metadataClass);
 }
@@ -135,7 +122,7 @@ function bindPlaceholderMetadataClass(
 export {
     type Decorator,
     type DecoratorExp,
-    type DecoratorExpWithDecoratorSelf,
+    type PlaceholderDecoratorExp,
     createDecoratorExp,
     createDecoratorExpFactory,
     bindPlaceholderMetadataClass,

@@ -6,7 +6,8 @@ const innerClassName = ['Object', 'Symbol', 'Array', 'Map', 'Set', 'Function'];
 interface DecoratorInfo {
     name: string;
     call?: ts.CallExpression;
-    isDecorateSelf?: boolean;
+    isMetadataFor?: boolean;
+    metadataForArg?: ts.Expression;
 }
 
 function getDecoratorInfo(decorator: ts.Decorator): DecoratorInfo {
@@ -14,25 +15,22 @@ function getDecoratorInfo(decorator: ts.Decorator): DecoratorInfo {
     if (ts.isCallExpression(expression)) {
         const callee = expression.expression;
         if (ts.isIdentifier(callee)) {
+            if (callee.text === 'metadataFor') {
+                return {
+                    name: callee.text,
+                    call: expression,
+                    isMetadataFor: true,
+                    metadataForArg: expression.arguments[0],
+                };
+            }
             return { name: callee.text, call: expression };
-        }
-        if (
-            ts.isPropertyAccessExpression(callee) &&
-            callee.name.text === 'decorateSelf' &&
-            ts.isIdentifier(callee.expression)
-        ) {
-            return { name: callee.expression.text, call: expression, isDecorateSelf: true };
         }
     }
     if (ts.isIdentifier(expression)) {
+        if (expression.text === 'metadataFor') {
+            throw new Error('metadataFor 必须调用并传入装饰器表达式，例如 @metadataFor(target)。');
+        }
         return { name: expression.text };
-    }
-    if (
-        ts.isPropertyAccessExpression(expression) &&
-        expression.name.text === 'decorateSelf' &&
-        ts.isIdentifier(expression.expression)
-    ) {
-        return { name: expression.expression.text, isDecorateSelf: true };
     }
     throw new Error('AOT 编译暂不支持复杂的装饰器表达式，请使用标识符形式调用装饰器，例如 @component()。');
 }

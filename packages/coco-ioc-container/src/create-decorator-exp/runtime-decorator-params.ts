@@ -1,7 +1,7 @@
 import { type Field, type Kind } from './decorator-context';
 import type { UserDecoratorParams } from './user-decorator-params';
 import {
-    getNotCalledDecorateSelfPlaceholderClassList,
+    getNotBoundPlaceholderClassList,
     getPlaceholderClassMap2RealMetadataClass,
 } from './create-decorator-exp-options';
 import { createDiagnose, DiagnoseCode, stringifyDiagnose } from 'shared';
@@ -27,7 +27,7 @@ export function createRuntimeDecoratorParams(
 ): Map<Class<any>, RuntimeDecoratorParams[]> {
     const runtimeDecoratorParams: Map<Class<any>, RuntimeDecoratorParams[]> = new Map();
     const placeholderClassMap2RealMetadataClass = getPlaceholderClassMap2RealMetadataClass();
-    const notCalledDecorateSelfPlaceholderClassList = getNotCalledDecorateSelfPlaceholderClassList();
+    const notBoundPlaceholderClassList = getNotBoundPlaceholderClassList();
 
     // 基于userDecoratorParams生成runtimeDecoratorParams，并将其中的占位元数据类替换为真实元数据类
     for (const [cls, params] of userDecoratorParams) {
@@ -57,7 +57,7 @@ export function createRuntimeDecoratorParams(
     }
 
     if (__DEV__) {
-        notCalledDecorateSelfPlaceholderClassList.forEach(() => {
+        notBoundPlaceholderClassList.forEach(() => {
             console.warn(stringifyDiagnose(createDiagnose(DiagnoseCode.CO10020)));
         });
     }

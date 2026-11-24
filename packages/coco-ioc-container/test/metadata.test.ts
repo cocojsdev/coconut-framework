@@ -307,6 +307,7 @@ describe('validate', () => {
     let Application;
     let application;
     let createDecoratorExp;
+    let metadataFor;
     let consoleErrorSpy;
     beforeEach(async () => {
         cocoMvc = await import('@cocojs/mvc');
@@ -320,6 +321,7 @@ describe('validate', () => {
         bind = cocoMvc.bind;
         target = cocoMvc.target;
         createDecoratorExp = cocoMvc.createDecoratorExp;
+        metadataFor = cocoMvc.metadataFor;
         Application = cocoMvc.Application;
         application = new Application();
         cocoMvc.registerMvcApi(application);
@@ -484,13 +486,13 @@ describe('validate', () => {
 
         @component()
         @target([Target.Type.Class])
-        @t1.decorateSelf()
+        @metadataFor(t1)
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.decorateSelf()
+        @metadataFor(log)
         class Log extends Metadata {}
 
         @log()
@@ -546,20 +548,20 @@ describe('validate', () => {
         const oneComponent = createDecoratorExp();
         @component()
         @target([Target.Type.Class])
-        @t1.decorateSelf()
+        @metadataFor(t1)
         class T1 extends Metadata {}
 
         @t1()
         @component()
         @target([Target.Type.Class])
-        @log.decorateSelf()
+        @metadataFor(log)
         class Log extends Metadata {}
 
         // 虽然IsComponent有 2 个类装饰器，但是@log不是合法的，所以IsComponent是组件元数据类
         @log()
         @component()
         @target([Target.Type.Class])
-        @oneComponent.decorateSelf()
+        @metadataFor(oneComponent)
         class OneComponent extends Metadata {}
 
         @oneComponent()
@@ -580,13 +582,13 @@ describe('validate', () => {
         const t1 = createDecoratorExp();
         const t2 = createDecoratorExp();
         @component()
-        @t1.decorateSelf()
+        @metadataFor(t1)
         @t2()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.decorateSelf()
+        @metadataFor(t2)
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
@@ -600,18 +602,18 @@ describe('validate', () => {
         const t2 = createDecoratorExp();
         const t3 = createDecoratorExp();
         @component()
-        @t1.decorateSelf()
+        @metadataFor(t1)
         @t3()
         @target([Target.Type.Class])
         class T1 extends Metadata {}
 
         @t1()
-        @t2.decorateSelf()
+        @metadataFor(t2)
         @target([Target.Type.Class])
         class T2 extends Metadata {}
 
         @t2()
-        @t3.decorateSelf()
+        @metadataFor(t3)
         @target([Target.Type.Class])
         class T3 extends Metadata {}
 

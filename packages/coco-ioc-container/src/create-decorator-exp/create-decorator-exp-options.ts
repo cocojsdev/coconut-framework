@@ -72,7 +72,7 @@ const placeholderDecoratorOptions: Map<Class<any>, CreateDecoratorExpOption> = g
 const placeholderClassMap2RealMetadataClass: Map<Class<any>, Class<any>> = globalObject[decoratorOptionsKey]
     .placeholderClassMap2RealMetadataClass;
 // 创建后未使用且未绑定真实元数据类的占位元数据类
-const notCalledDecorateSelfPlaceholderClassList: Class<any>[] = [];
+const notBoundPlaceholderClassList: Class<any>[] = [];
 
 // 记录创建装饰器表达式的选项
 function addCreateDecoratorOption(
@@ -100,7 +100,7 @@ function mergePlaceholderClass2RealMetadataClassRelation() {
         if (realMetadataClass) {
             addCreateDecoratorOption(false, realMetadataClass, decoratorOptions);
         } else {
-            notCalledDecorateSelfPlaceholderClassList.push(placeholderClass);
+            notBoundPlaceholderClassList.push(placeholderClass);
         }
     }
 }
@@ -113,15 +113,15 @@ function getCreateDecoratorOption(metadataClass: Class<any>) {
     return metadataDecoratorOptions.get(metadataClass);
 }
 
-function getNotCalledDecorateSelfPlaceholderClassList() {
-    return notCalledDecorateSelfPlaceholderClassList;
+function getNotBoundPlaceholderClassList() {
+    return notBoundPlaceholderClassList;
 }
 
 function clear() {
     metadataDecoratorOptions.clear();
     placeholderDecoratorOptions.clear();
     // 占位关联由 AOT 模块加载时建立，不随 Application 销毁清除
-    notCalledDecorateSelfPlaceholderClassList.length = 0;
+    notBoundPlaceholderClassList.length = 0;
 }
 
 export {
@@ -132,5 +132,5 @@ export {
     getPlaceholderClassMap2RealMetadataClass,
     getCreateDecoratorOption,
     clear,
-    getNotCalledDecorateSelfPlaceholderClassList,
+    getNotBoundPlaceholderClassList,
 };

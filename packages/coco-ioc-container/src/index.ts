@@ -11,6 +11,7 @@ export { default as ConstructorInject } from './decorator/metadata/constructor-i
 export { default as constructorInject } from './decorator/constructor-inject';
 export { default as Target } from './decorator/metadata/target';
 export { default as target, type Type } from './decorator/target';
+export { default as metadataFor } from './decorator/metadata-for';
 export { default as Scope, SCOPE } from './decorator/metadata/scope';
 export { default as scope } from './decorator/scope';
 export { default as Qualifier } from './decorator/metadata/qualifier';
@@ -27,6 +28,7 @@ export {
     KindSetter,
     KindAccessor,
     type Decorator,
+    type PlaceholderDecoratorExp,
     type Field,
 } from './create-decorator-exp';
 export { default as Application } from './application';

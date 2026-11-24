@@ -116,6 +116,9 @@ function createAotTransformerFactory(option: AotTransformerOption): ts.Transform
                         const { updatedClass, registration, bindCalls: classBindCalls } = processClass(statement);
                         result.push(ts.visitEachChild(updatedClass, visit, context));
                         bindCalls.push(...classBindCalls);
+                        if (classBindCalls.length) {
+                            insertAfterIndex = result.length - 1;
+                        }
                         if (registration) {
                             registrations.push(registration);
                             insertAfterIndex = result.length - 1;
@@ -153,26 +156,21 @@ function createAotTransformerFactory(option: AotTransformerOption): ts.Transform
                 const classParams: ts.ObjectLiteralExpression[] = [];
                 for (const decorator of classDecorators) {
                     const decoratorInfo = getDecoratorInfo(decorator);
-                    if (decoratorInfo.isDecorateSelf) {
-                        // decorateSelf 的 metadataClass 是被装饰类自身
-                        classParams.push(
-                            createParamsObjectLiteral(
-                                KindClass,
-                                ts.factory.createIdentifier(className),
-                                ts.factory.createFalse(),
-                                getDecoratorParam(decoratorInfo, classDeclaration, markTypeIdentifier)
-                            )
-                        );
-                        // 生成 bindPlaceholderMetadataClass(d, M) 调用
+                    if (decoratorInfo.isMetadataFor) {
+                        const decoratorExp = decoratorInfo.metadataForArg;
+                        if (
+                            !decoratorExp ||
+                            !(ts.isIdentifier(decoratorExp) || ts.isPropertyAccessExpression(decoratorExp))
+                        ) {
+                            throw new Error('metadataFor 的参数必须是装饰器表达式，例如 @metadataFor(target)。');
+                        }
+                        // 只生成 bindPlaceholderMetadataClass(target, M) 调用，不产生注册参数
                         bindCalls.push(
                             ts.factory.createExpressionStatement(
                                 ts.factory.createCallExpression(
                                     ts.factory.createIdentifier(bindPlaceholderName),
                                     undefined,
-                                    [
-                                        ts.factory.createIdentifier(decoratorInfo.name),
-                                        ts.factory.createIdentifier(className),
-                                    ]
+                                    [decoratorExp, ts.factory.createIdentifier(className as string)]
                                 )
                             )
                         );
@@ -237,8 +235,8 @@ function createAotTransformerFactory(option: AotTransformerOption): ts.Transform
                     // 运行时装饰器按从下往上的顺序应用，注册顺序保持一致
                     for (const decorator of [...decorators].reverse()) {
                         const decoratorInfo = getDecoratorInfo(decorator);
-                        if (decoratorInfo.isDecorateSelf) {
-                            throw new Error('AOT 编译暂不支持在成员上使用 decorateSelf。');
+                        if (decoratorInfo.isMetadataFor) {
+                            throw new Error('AOT 编译暂不支持在成员上使用 metadataFor。');
                         }
                         params.push(
                             createParamsObjectLiteral(
