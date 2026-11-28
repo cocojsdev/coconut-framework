@@ -26,10 +26,10 @@
 /**
  * autowired
  * 1. 只能用在field上，且只能装饰一次
- * 2. TODO: 只能在view及其复合装饰器组件内部、controller及其复合装饰器组件内部、api装饰器组件内部
+ * 2. TODO: 只能在view及其复合装饰器组件内部、service及其复合装饰器组件内部、api装饰器组件内部
  * 3. 自动注入收到分层概念的约束，具体如下：
- *   3.1 view及其复合装饰器内部：controller及其复合装饰器组件, global-data, store, route, router，util及其复合装饰器组件
- *   3.2 controller及其复合装饰器内部：util及其复合装饰器组件
+ *   3.1 view及其复合装饰器内部：service及其复合装饰器组件, global-data, store, route, router，util及其复合装饰器组件
+ *   3.2 service及其复合装饰器内部：util及其复合装饰器组件
  *   3.3 util及其复合装饰器内部：util以及复合装饰器组件
  */
 /**
@@ -105,7 +105,7 @@
  * 2. 只能在有view装饰器或者view复合装饰器组件上使用
  */
 /**
- * flow
+ * service
  * 1. 只能用在class上，且只能装饰一次
  * 2. 不能和其他component复合装饰器同时使用
  */
@@ -137,7 +137,7 @@
       page: {},
       layout: {},
     },
-    flow: {},
+    service: {},
     "global-data": {},
     store: {},
     render: {},
@@ -223,7 +223,12 @@ function validateNoNeedTargetDecorator(target: Class<Metadata>, metadatas: Metad
     }
 }
 
-function validateDuplicatedDecorator(beDecoratedClass: Class<Metadata>, metadatas: Metadata[] = [], fieldName: string = '', methodName: string = '') {
+function validateDuplicatedDecorator(
+    beDecoratedClass: Class<Metadata>,
+    metadatas: Metadata[] = [],
+    fieldName: string = '',
+    methodName: string = ''
+) {
     const map = new Map<Function, number[]>();
     for (let idx = 0; idx < metadatas.length; idx++) {
         const metadata = metadatas[idx];
@@ -241,15 +246,29 @@ function validateDuplicatedDecorator(beDecoratedClass: Class<Metadata>, metadata
         if (dupIdxs.length > 1) {
             if (fieldName) {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10026, beDecoratedClass.name, fieldName, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10026,
+                        beDecoratedClass.name,
+                        fieldName,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             } else if (methodName) {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10027, beDecoratedClass.name, methodName, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10027,
+                        beDecoratedClass.name,
+                        methodName,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             } else {
                 diagnoseList.push(
-                    createDiagnose(DiagnoseCode.CO10003, beDecoratedClass.name, className2DecoratorName(MetadataClass.name))
+                    createDiagnose(
+                        DiagnoseCode.CO10003,
+                        beDecoratedClass.name,
+                        className2DecoratorName(MetadataClass.name)
+                    )
                 );
             }
             toDelIdxs.push(...dupIdxs);

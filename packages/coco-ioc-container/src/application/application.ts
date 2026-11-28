@@ -1,6 +1,6 @@
 import IocComponentFactory from '../ioc-container/ioc-component-factory';
-import { initMetadataModule, clearMetadataModule, type Metadata, type MetadataRepository } from '../metadata';
-import { getDecoratorParam, initDecoratorParamModule, clearDecoratorParamModule } from '../create-decorator-exp';
+import { initMetadataModule, clearMetadataModule, type MetadataRepository } from '../metadata';
+import { initDecoratorParamModule, clearDecoratorParamModule } from '../create-decorator-exp';
 import { initIocComponentModule, destructorIocComponentModule } from '../ioc-container/workflow';
 import PropertiesConfig from '../properties/properties-config';
 import type IdClassMap from '../metadata/id-class-map';
@@ -24,14 +24,14 @@ class Application {
     }
 
     /**
-     * 在项目中，所以的组件都已经收集到coco/index里面了，所以不需要进行组件收集；
-     * 在测试时，组件是在执行到对应的行装饰器才会执行，所以需要先收集在启动。
+     * 应用模块在 start 前完成 AOT 注册；测试中的局部类可能在 Application 构造后才注册，
+     * 因此 start 时统一解析注册表。
      */
     public start() {
-        initDecoratorParamModule();
+        const runtimeDecoratorParams = initDecoratorParamModule();
 
-        // 用装饰器参数初始化元数据数据
-        const { metadataRepository, idClassMap, componentMetadataClass } = initMetadataModule(getDecoratorParam());
+        // 使用 AOT 解析完成的装饰器参数（runtimeDecoratorParams）初始化元数据仓库
+        const { metadataRepository, idClassMap, componentMetadataClass } = initMetadataModule(runtimeDecoratorParams);
         this.metadataRepository = metadataRepository;
         this.idClassMap = idClassMap;
         this.componentMetadataClass = componentMetadataClass;
@@ -82,7 +82,11 @@ class Application {
     public listFieldByMetadataCls(beDecoratedCls: Class<any>, MetadataCls: Class<any>) {
         return this.metadataRepository.listFieldByMetadataCls(beDecoratedCls, MetadataCls);
     }
-    public findClassKindMetadataRecursively(beDecoratedCls: Class<any>, TargetCls: Class<any>, levels: number = Infinity) {
+    public findClassKindMetadataRecursively(
+        beDecoratedCls: Class<any>,
+        TargetCls: Class<any>,
+        levels: number = Infinity
+    ) {
         return this.metadataRepository.findClassKindMetadataRecursively(beDecoratedCls, TargetCls, levels);
     }
     public listBeDecoratedClsByClassKindMetadata(MetadataCls: Class<any>) {

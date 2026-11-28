@@ -1,8 +1,8 @@
 const config = {
     rollup: {
         cocojs: {
-            idPrefix: 'Coco'
-        }
+            idPrefix: 'Coco',
+        },
     },
 };
 

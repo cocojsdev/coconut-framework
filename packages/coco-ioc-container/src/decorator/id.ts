@@ -5,6 +5,4 @@
 import { createDecoratorExp, type Decorator } from '../create-decorator-exp';
 import Id from './metadata/id';
 
-export default createDecoratorExp(Id) as (
-    id: string
-) => Decorator<ClassMethodDecoratorContext>;
+export default createDecoratorExp(Id) as (id: string) => Decorator<ClassMethodDecoratorContext>;

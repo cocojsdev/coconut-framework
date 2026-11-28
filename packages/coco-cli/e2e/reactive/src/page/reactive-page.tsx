@@ -3,13 +3,12 @@ import { page, route, reactive } from '@cocojs/mvc';
 @route('/reactive')
 @page()
 class ReactivePage {
-
     @reactive()
     counter: number = 0;
 
     handleClick = () => {
         this.counter += 1;
-    }
+    };
 
     render() {
         return (

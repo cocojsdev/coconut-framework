@@ -15,7 +15,6 @@ const commonLoaderConfig: Configuration = {
                         loader: require.resolve('babel-loader'),
                         options: {
                             plugins: [
-                                [require.resolve('@babel/plugin-proposal-decorators'), { version: '2023-11' }],
                                 [
                                     require.resolve('@babel/plugin-transform-react-jsx'),
                                     {
@@ -52,10 +51,12 @@ async function bundle(noCommonLoaderConfig: Configuration | Configuration[], hoo
     const finalConfig = merge(commonLoaderConfig, ...configList);
     const compiler = webpack(finalConfig);
     if (!compiler) {
-        return Promise.reject('创建webpack compiler 实例失败')
+        return Promise.reject('创建webpack compiler 实例失败');
     }
 
-    if (created) {created(compiler)}
+    if (created) {
+        created(compiler);
+    }
 
     return new Promise((resolve, reject) => {
         compiler.run((err, stats) => {

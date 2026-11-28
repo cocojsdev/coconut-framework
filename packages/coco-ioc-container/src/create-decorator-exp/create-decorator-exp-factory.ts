@@ -1,24 +1,19 @@
-import {
-    type Context,
-    type Decorator,
-    KindClass,
-    KindField,
-    KindMethod,
-    KindGetter,
-    KindSetter,
-    KindAccessor,
-} from './decorator-context';
-import { isSubClassOf, once } from '../share/util';
-import { addDecoratorParams, IAddDecoratorParams } from './decorator-exp-param';
+import { type Context, type Decorator } from './decorator-context';
+import { isPlainObject, isSubClassOf } from '../share/util';
 import {
     addCreateDecoratorOption,
     addPlaceholderClassToRealMetadataClassRelation,
     type CreateDecoratorExpOption,
-} from './create-decorator-options';
+} from './create-decorator-exp-options';
 import { createDiagnose, DiagnoseCode, stringifyDiagnose } from 'shared';
 import Metadata from '../metadata/instantiate-one-metadata';
 
-let createdDecoratorMetadataSet: Set<Class<any>> = new Set();
+const createdDecoratorSetKey = Symbol.for('coco.createdDecoratorMetadataSet');
+const globalObject = globalThis as any;
+if (!globalObject[createdDecoratorSetKey]) {
+    globalObject[createdDecoratorSetKey] = new Set();
+}
+const createdDecoratorMetadataSet: Set<Class<any>> = globalObject[createdDecoratorSetKey];
 
 function checkIfMetadataCreateMoreThenOneDecorator(metadataClass: Class<any>) {
     if (!createdDecoratorMetadataSet.has(metadataClass)) {
@@ -30,188 +25,105 @@ function checkIfMetadataCreateMoreThenOneDecorator(metadataClass: Class<any>) {
 
 interface DecoratorExp {
     (userParam?: any): Decorator<DecoratorContext>;
+    /** 装饰器对应的元数据类，AOT 编译产物通过 `<装饰器标识符>.$$metadataClass` 引用 */
+    $$metadataClass: Class<any>;
+    /** 是否是占位装饰器 */
+    $$isPlaceholderDecoratorExp: boolean;
 }
-interface DecoratorExpWithDecoratorSelf<T extends any> {
+interface PlaceholderDecoratorExp<T extends any> {
     (userParam?: T): Decorator<DecoratorContext>;
-    decorateSelf: (userParam?: T) => Decorator<DecoratorContext>;
+    /** 占位元数据类，initDecoratorParamModule 据此查找真实元数据类 */
+    $$metadataClass: Class<any>;
+    /** 是否是占位装饰器 */
+    $$isPlaceholderDecoratorExp: boolean;
+    /** 占位元数据类引用，供 bindPlaceholderMetadataClass 建立映射 */
+    $$placeholderMetadataClass: Class<any>;
 }
 
-function createDecoratorExpFactory(fn: IAddDecoratorParams) {
+function createDecoratorExpFactory() {
     return function <UserParam, C extends Context>(
         isPlaceholderExp: boolean,
         metadataClass: MetadataClass<any>,
         option?: CreateDecoratorExpOption
-    ): DecoratorExp | DecoratorExpWithDecoratorSelf<any> {
-        const MetaClsOrPlaceholderMetaCls = metadataClass;
-        addCreateDecoratorOption(isPlaceholderExp, MetaClsOrPlaceholderMetaCls, option);
+    ): DecoratorExp | PlaceholderDecoratorExp<any> {
+        addCreateDecoratorOption(isPlaceholderExp, metadataClass, option);
+        // TODO: 这里只校验直接创建装饰器的元数据类，可能遗漏占位装饰器绑定的元数据类；
+        // 应改为在计算出所有运行时装饰器表达式及其元数据类之后统一校验。
         if (!isPlaceholderExp) {
-            checkIfMetadataCreateMoreThenOneDecorator(MetaClsOrPlaceholderMetaCls);
-        }
-        const placeholderDecoratorModifyPrototype: Map<
-            Class<any>,
-            {
-                /**
-                 * 待修改原型类的被装饰类的集合
-                 */
-                toUpdateClassSet?: Set<Class<any>>;
-                /**
-                 * 如果函数不为undefined和null，说明已经调用过decorateSelf，且有classDecoratorModifyPrototype，则直接执行即可
-                 * 如果函数为null，说明已经调用decorateSelf，但没有classDecoratorModifyPrototype函数
-                 * 如果函数为undefined，说明还没有调用过decorateSelf
-                 */
-                classDecoratorModifyPrototype?: Function | undefined | null;
-            }
-        > = new Map();
-
-        function decorateSelf(userParam: UserParam) {
-            return function (beDecoratedCls: any, context: C) {
-                switch (context.kind) {
-                    case KindClass: {
-                        if (isPlaceholderExp) {
-                            addPlaceholderClassToRealMetadataClassRelation(MetaClsOrPlaceholderMetaCls, beDecoratedCls);
-                            checkIfMetadataCreateMoreThenOneDecorator(beDecoratedCls);
-                        } else {
-                            throw new Error('decorateSelf函数只能调用一次');
-                        }
-                        fn(isPlaceholderExp, beDecoratedCls, {
-                            metadataKind: KindClass,
-                            metadataClass: MetaClsOrPlaceholderMetaCls,
-                            metadataParam: userParam,
-                        });
-                        const config = placeholderDecoratorModifyPrototype.get(MetaClsOrPlaceholderMetaCls);
-                        if (typeof beDecoratedCls?.classDecoratorModifyPrototype === 'function') {
-                            // 直接flush掉待修改的类，然后设置成修改函数即可。
-                            if (config && config.toUpdateClassSet.size) {
-                                for (const cls of Array.from(config.toUpdateClassSet)) {
-                                    beDecoratedCls?.classDecoratorModifyPrototype(cls.prototype);
-                                }
-                            }
-                            placeholderDecoratorModifyPrototype.set(MetaClsOrPlaceholderMetaCls, {
-                                classDecoratorModifyPrototype: beDecoratedCls.classDecoratorModifyPrototype,
-                            });
-                        } else {
-                            placeholderDecoratorModifyPrototype.set(MetaClsOrPlaceholderMetaCls, {
-                                classDecoratorModifyPrototype: null,
-                            });
-                        }
-                        break;
-                    }
-                    default:
-                        throw new Error(stringifyDiagnose(createDiagnose(DiagnoseCode.CO10019, context.kind)));
-                }
-                return undefined;
-            };
+            checkIfMetadataCreateMoreThenOneDecorator(metadataClass);
         }
 
         function doCreateDecoratorExp(userParam: UserParam) {
-            return function (beDecoratedCls, context: C) {
-                switch (context.kind) {
-                    case KindClass: {
-                        fn(isPlaceholderExp, beDecoratedCls, {
-                            metadataKind: KindClass,
-                            metadataClass: MetaClsOrPlaceholderMetaCls,
-                            metadataParam: userParam,
-                        });
-                        // 修改prototype
-                        if (isPlaceholderExp) {
-                            const config = placeholderDecoratorModifyPrototype.get(MetaClsOrPlaceholderMetaCls);
-                            if (!config) {
-                                // 第一次遇到，先收集
-                                const toUpdateClassSet: Set<Class<any>> = new Set();
-                                toUpdateClassSet.add(beDecoratedCls);
-                                placeholderDecoratorModifyPrototype.set(MetaClsOrPlaceholderMetaCls, {
-                                    toUpdateClassSet,
-                                });
-                            } else {
-                                if (config.classDecoratorModifyPrototype) {
-                                    // 已经装饰过自己了，直接修改
-                                    config.classDecoratorModifyPrototype(beDecoratedCls.prototype);
-                                } else {
-                                    if (config.classDecoratorModifyPrototype === undefined) {
-                                        // 又装饰器其他类，同样收集
-                                        config.toUpdateClassSet.add(beDecoratedCls);
-                                    } else if (config.classDecoratorModifyPrototype === null) {
-                                        // 不需要更新了，清空即可
-                                        config.toUpdateClassSet?.clear();
-                                    }
-                                }
-                            }
-                        } else {
-                            // 不是占位装饰器，直接修改被装饰类的原型链
-                            if (typeof MetaClsOrPlaceholderMetaCls?.classDecoratorModifyPrototype === 'function') {
-                                MetaClsOrPlaceholderMetaCls?.classDecoratorModifyPrototype(beDecoratedCls.prototype);
-                            }
-                        }
-                        break;
-                    }
-                    case KindMethod:
-                    case KindField:
-                    case KindGetter:
-                        break;
-                    case KindSetter:
-                    case KindAccessor:
-                    default:
-                        throw new Error(stringifyDiagnose(createDiagnose(DiagnoseCode.CO10019, context.kind)));
-                }
-                const execOnce = once(function initializer() {
-                    switch (context.kind) {
-                        case KindField:
-                        case KindMethod:
-                        case KindGetter:
-                            fn(isPlaceholderExp, this.constructor, {
-                                metadataKind: context.kind,
-                                metadataClass: MetaClsOrPlaceholderMetaCls,
-                                metadataParam: userParam,
-                                field: context.name as string,
-                            });
-                            break;
-                    }
-                });
-                context.addInitializer(function () {
-                    execOnce(this);
-                });
-                return undefined;
+            return function (_beDecoratedCls, _context: C) {
+                // 普通装饰器表达式正常应由 AOT 编译期转换为 registerComponent 注册代码，
+                // 运行到这里说明代码未经 @cocojs/compiler 编译。
+                throw new Error('装饰器不应在运行时执行，请先使用 @cocojs/compiler 编译后再运行。');
             };
         }
 
         if (isPlaceholderExp) {
-            doCreateDecoratorExp.decorateSelf = decorateSelf;
+            const placeholderExp = doCreateDecoratorExp as unknown as PlaceholderDecoratorExp<any>;
+            placeholderExp.$$metadataClass = metadataClass;
+            placeholderExp.$$isPlaceholderDecoratorExp = true;
+            placeholderExp.$$placeholderMetadataClass = metadataClass;
+            return placeholderExp;
+        } else {
+            const decoratorExp = doCreateDecoratorExp as unknown as DecoratorExp;
+            decoratorExp.$$metadataClass = metadataClass;
+            decoratorExp.$$isPlaceholderDecoratorExp = false;
+            return decoratorExp;
         }
-        return doCreateDecoratorExp;
     };
 }
 
-const doCreateDecoratorExp = createDecoratorExpFactory(addDecoratorParams);
+const doCreateDecoratorExp = createDecoratorExpFactory();
 
 /**
- * 使用元数据类创建一个装饰器函数
- * 适用于装饰器不装饰自己元数据类的场景
+ * 使用元数据类创建一个装饰器函数。
+ * 第一个参数传元数据类时直接绑定该元数据类；
+ * 不传元数据类时创建占位装饰器，可以直接把选项对象作为唯一参数传入，
+ * 之后需要在正式的元数据类上添加 @metadataFor(X) 装饰器来关联真实的元数据类。
  * @public
  */
-function createDecoratorExp(metadataCls: Class<any>, option?: CreateDecoratorExpOption): DecoratorExp {
-    if (!isSubClassOf(metadataCls, Metadata)) {
-        throw new Error(stringifyDiagnose(createDiagnose(DiagnoseCode.CO10018, metadataCls?.name)));
+function createDecoratorExp(metadataCls: Class<any>, option?: CreateDecoratorExpOption): DecoratorExp;
+function createDecoratorExp<T>(option?: CreateDecoratorExpOption): PlaceholderDecoratorExp<T>;
+function createDecoratorExp<T>(
+    metadataClsOrOption?: Class<any> | CreateDecoratorExpOption,
+    option?: CreateDecoratorExpOption
+): DecoratorExp | PlaceholderDecoratorExp<T> {
+    if (typeof metadataClsOrOption === 'function') {
+        const metadataCls = metadataClsOrOption;
+        if (!isSubClassOf(metadataCls, Metadata)) {
+            throw new Error(stringifyDiagnose(createDiagnose(DiagnoseCode.CO10018, metadataCls?.name)));
+        }
+        return doCreateDecoratorExp(false, metadataCls, option) as DecoratorExp;
+    } else {
+        if (metadataClsOrOption !== undefined && !isPlainObject(metadataClsOrOption)) {
+            throw new Error(
+                stringifyDiagnose(createDiagnose(DiagnoseCode.CO10018, (metadataClsOrOption as any)?.name))
+            );
+        }
+        // 先提供一个默认的元数据类，再通过 @metadataFor(X) 替换为真实的元数据类
+        class PlaceholderMetadata extends Metadata {}
+        return doCreateDecoratorExp(true, PlaceholderMetadata, metadataClsOrOption) as PlaceholderDecoratorExp<T>;
     }
-    return doCreateDecoratorExp(false, metadataCls, option) as DecoratorExp;
 }
 
 /**
- * 创建一个未绑定元数据的装饰器表达式
- * 需要在正式的元数据类上添加decorateSelf装饰器来关联真实的元数据类，装饰器到其他类的使用方式和createDecoratorExp是一致的。
- * 适用于装饰器装饰自己元数据类的场景
+ * 建立占位元数据类与真实元数据类的关联。
+ * 由 `@metadataFor(X)` 经 AOT 编译后调用。
  * @public
  */
-function createPlaceholderDecoratorExp<T>(option?: CreateDecoratorExpOption): DecoratorExpWithDecoratorSelf<T> {
-    // 先提供一个默认的元数据类，再替换为真实的元数据类
-    class PlaceholderMetadata extends Metadata {}
-    return doCreateDecoratorExp(true, PlaceholderMetadata, option) as DecoratorExpWithDecoratorSelf<T>;
+function bindPlaceholderMetadataClass(decoratorExp: PlaceholderDecoratorExp<any>, metadataClass: Class<any>): void {
+    addPlaceholderClassToRealMetadataClassRelation(decoratorExp.$$placeholderMetadataClass, metadataClass);
+    checkIfMetadataCreateMoreThenOneDecorator(metadataClass);
 }
 
 export {
     type Decorator,
     type DecoratorExp,
-    type DecoratorExpWithDecoratorSelf,
+    type PlaceholderDecoratorExp,
     createDecoratorExp,
-    createPlaceholderDecoratorExp,
     createDecoratorExpFactory,
+    bindPlaceholderMetadataClass,
 };

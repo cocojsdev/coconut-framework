@@ -10,11 +10,11 @@ test.describe('响应式', () => {
         if (!res.url) {
             throw new Error('启用服务失败，没有找到url');
         }
-    })
+    });
 
     test.afterAll(async () => {
         await res?.stopServe();
-    })
+    });
 
     test('@reactive功能正常', async ({ page }) => {
         await page.goto(`${res.url}/reactive`);
@@ -47,4 +47,4 @@ test.describe('响应式', () => {
         await page.click('button#light');
         await expect(page.locator('span')).toContainText('theme: light');
     });
-})
+});

@@ -36,4 +36,4 @@ function ifNeedAdd$$idProperty(classDecorator: ts.ClassDeclaration, prefix: stri
     }
 }
 
-export { ifNeedAdd$$idProperty }
+export { ifNeedAdd$$idProperty };

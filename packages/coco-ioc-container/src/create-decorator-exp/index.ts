@@ -12,18 +12,15 @@ import {
 } from './decorator-context';
 import {
     type DecoratorExp,
-    type DecoratorExpWithDecoratorSelf,
+    type PlaceholderDecoratorExp,
     createDecoratorExp,
-    createPlaceholderDecoratorExp,
     createDecoratorExpFactory,
 } from './create-decorator-exp-factory';
-import { getDecoratorParam } from './decorator-exp-param';
 import { initDecoratorParamModule, clearDecoratorParamModule } from './workflow';
 
 export {
     initDecoratorParamModule,
     clearDecoratorParamModule,
-    getDecoratorParam,
     type Context,
     type Decorator,
     type Field,
@@ -35,8 +32,7 @@ export {
     KindAccessor,
     type Kind,
     type DecoratorExp,
-    type DecoratorExpWithDecoratorSelf,
+    type PlaceholderDecoratorExp,
     createDecoratorExp,
-    createPlaceholderDecoratorExp,
     createDecoratorExpFactory,
 };

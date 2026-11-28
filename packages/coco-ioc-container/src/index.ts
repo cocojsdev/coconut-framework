@@ -11,6 +11,7 @@ export { default as ConstructorInject } from './decorator/metadata/constructor-i
 export { default as constructorInject } from './decorator/constructor-inject';
 export { default as Target } from './decorator/metadata/target';
 export { default as target, type Type } from './decorator/target';
+export { default as metadataFor } from './decorator/metadata-for';
 export { default as Scope, SCOPE } from './decorator/metadata/scope';
 export { default as scope } from './decorator/scope';
 export { default as Qualifier } from './decorator/metadata/qualifier';
@@ -19,7 +20,6 @@ export { default as Value } from './decorator/metadata/value';
 export { default as value } from './decorator/value';
 export {
     createDecoratorExp,
-    createPlaceholderDecoratorExp,
     Kind,
     KindClass,
     KindField,
@@ -28,7 +28,10 @@ export {
     KindSetter,
     KindAccessor,
     type Decorator,
+    type PlaceholderDecoratorExp,
     type Field,
 } from './create-decorator-exp';
 export { default as Application } from './application';
 export { default as PropertiesConfig } from './properties/properties-config';
+export { registerComponent, getRegistry, type UserDecoratorParams } from './create-decorator-exp/user-decorator-params';
+export { bindPlaceholderMetadataClass } from './create-decorator-exp/create-decorator-exp-factory';

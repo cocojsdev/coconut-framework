@@ -17,7 +17,7 @@ async function writeCode(sourceCode) {
  * ===不要提交此文件===
  */
 ${sourceCode}
-    `
+    `;
     fs.writeFileSync(targetFilePath, content, 'utf8');
 }
 
@@ -27,18 +27,20 @@ ${sourceCode}
  * @param assertFn  对打包结果断言函数，入参就是输出的字符串
  * @returns {Promise<void>}
  */
-async function runTest(
-    sourceCode,
-    assertFn = () => {},
-) {
+async function runTest(sourceCode, assertFn = () => {}) {
     await writeCode(sourceCode);
     function created(compiler) {
         const memoryFs = createFsFromVolume(new Volume());
         compiler.outputFileSystem = memoryFs;
         compiler.outputFileSystem.join = path.join.bind(path);
     }
-    const stats = await webpackBundle({ entry: path.join(__dirname, '../input.ts') }, { created: created  });
-    const output = stats.toJson({ source: true }).modules[0].source;
+    const stats = await webpackBundle(
+        { entry: path.join(__dirname, '../input.ts'), externals: { '@cocojs/mvc': 'commonjs @cocojs/mvc' } },
+        { created: created }
+    );
+    const modules = stats.toJson({ source: true }).modules;
+    const flattenedModules = modules.flatMap((module) => module.modules ?? [module]);
+    const output = flattenedModules.find((module) => module.name?.endsWith('/input.ts'))?.source;
     assertFn(output);
 }
 

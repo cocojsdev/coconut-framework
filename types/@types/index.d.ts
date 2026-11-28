@@ -14,5 +14,4 @@ declare interface MetadataClass<T> {
     new (...args: any): T;
     toString(): string;
     $$id?: string;
-    classDecoratorModifyPrototype?(prototype: any): void;
 }

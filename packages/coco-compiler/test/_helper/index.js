@@ -35,4 +35,4 @@ function compileTs(files) {
     return outputs;
 }
 
-module.exports.compileTs = compileTs
+module.exports.compileTs = compileTs;

@@ -18,7 +18,9 @@ class UserPage {
             <div>
                 <div>user page</div>
                 <span id={'userId'}>{this.route.params.id}</span>
-                <button id={'wangwu'} onClick={this.handleClick}>click</button>
+                <button id={'wangwu'} onClick={this.handleClick}>
+                    click
+                </button>
             </div>
         );
     }

@@ -149,7 +149,7 @@ describe('@memoized和@reactive的联动功能', () => {
             count = 1;
 
             @memoized()
-            score = function() {
+            score = function () {
                 memoizedFn();
                 return `${this.count}`;
             };
@@ -202,10 +202,10 @@ describe('@memoized和@reactive的联动功能', () => {
             count = 1;
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.count}`;
-            };
+            }
 
             @bind()
             onClick() {
@@ -345,13 +345,13 @@ describe('@memoized和@reactive的联动功能', () => {
             count = 1;
 
             @memoized()
-            score = function() {
+            score = function () {
                 memoizedFn();
                 return `${this.count}分`;
             };
 
             @memoized()
-            myScore = function()  {
+            myScore = function () {
                 return `张三：${this.score()}`;
             };
 
@@ -390,15 +390,15 @@ describe('@memoized和@reactive的联动功能', () => {
             count = 1;
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.count}分`;
-            };
+            }
 
             @memoized()
-            get myScore () {
+            get myScore() {
                 return `张三：${this.score}`;
-            };
+            }
 
             @bind()
             onClick() {
@@ -604,7 +604,7 @@ describe('@memoized和@reactive的联动功能', () => {
             }
 
             @memoized()
-            myScore = function() {
+            myScore = function () {
                 memoizedFn();
                 if (this.showName) {
                     return `${this.name}:${this.score}分`;
@@ -678,14 +678,14 @@ describe('@memoized和@reactive的联动功能', () => {
             }
 
             @memoized()
-            get myScore () {
+            get myScore() {
                 memoizedFn();
                 if (this.showName) {
                     return `${this.name}:${this.score}分`;
                 } else {
                     return `${this.score}分`;
                 }
-            };
+            }
 
             render() {
                 return (
@@ -927,7 +927,7 @@ describe('@memoized和@reactive的联动功能', () => {
             }
 
             @memoized()
-            myScore = function()  {
+            myScore = function () {
                 memoizedFn1();
                 if (this.showName) {
                     return `${this.name}:${this.score}`;
@@ -1014,20 +1014,20 @@ describe('@memoized和@reactive的联动功能', () => {
             }
 
             @memoized()
-            get myScore () {
+            get myScore() {
                 memoizedFn1();
                 if (this.showName) {
                     return `${this.name}:${this.score}`;
                 } else {
                     return `${this.score}`;
                 }
-            };
+            }
 
             @memoized()
-            get myLabel () {
+            get myLabel() {
                 memoizedFn2();
                 return `${this.myScore}分`;
-            };
+            }
 
             render() {
                 return (

@@ -24,8 +24,8 @@ export enum DiagnoseCode {
     'CO10017' = 'CO10017', // 元数据类id属性存在重复
     'CO10018' = 'CO10018', // createDecoratorExp的第一个参数不是类，或者不是Metadata的子类
     'CO10019' = 'CO10019', // 装饰器暂时不是支持装饰 setter getter accessor 类型。
-    'CO10020' = 'CO10020', // [warn]占位的元数据类没有使用decorateSelf函数，但装饰器也没有被使用
-    'CO10021' = 'CO10021', // 占位的元数据类没有使用decorateSelf函数
+    'CO10020' = 'CO10020', // [warn]占位的元数据类没有使用metadataFor关联，但装饰器也没有被使用
+    'CO10021' = 'CO10021', // 占位的元数据类没有使用metadataFor关联真实元数据类
     'CO10022' = 'CO10022', // 元数据类不能有字段装饰器
     'CO10023' = 'CO10023', // 元数据类不能有方法装饰器
     'CO10024' = 'CO10024', // 元数据类存在多个组件装饰器
@@ -49,15 +49,15 @@ const DiagnoseCodeMsg = {
     [DiagnoseCode.CO10010]: `实例化组件失败，%s 类存在多个子类 %s，@qualifier装饰器指定了一个不存在的子类id: %s`,
     [DiagnoseCode.CO10011]: `实例化组件失败，%s 类不是ioc组件`,
     [DiagnoseCode.CO10012]: `%s 类 %s 字段不能使用autowired注入自身，字段置为undefined`,
-    [DiagnoseCode.CO10013]: `实例化组件失败，%s 类的构造函数的依赖 %s 类也没有完全初始化，可能是循环依赖了？`,
+    [DiagnoseCode.CO10013]: `实例化组件失败，存在循环依赖: %s`,
     [DiagnoseCode.CO10014]: `元数据类 %s 创建了不止一个装饰器，每个元数据类只能创建一个对应的装饰器。`,
     [DiagnoseCode.CO10015]: `元数据类 %s 本身存在id属性，且不能被修改。`,
     [DiagnoseCode.CO10016]: `元数据类 %s 没有id属性或者id属性不是字符串，忘记调用assignMetadataId方法？`,
     [DiagnoseCode.CO10017]: `元数据类 %s 和 %s 的id属性相同，id属性不能重复。`,
     [DiagnoseCode.CO10018]: `createDecoratorExp的第一个参数 %s 必须是Metadata的子类。`,
     [DiagnoseCode.CO10019]: `框架暂不支持为 %s 添加装饰器。`,
-    [DiagnoseCode.CO10020]: `有一个占位装饰器没有使用decorateSelf关联具体的元数据类，如果不使用的话，直接删除这个装饰器。`,
-    [DiagnoseCode.CO10021]: `%s 类存在一个占位装饰器，但是没有使用decorateSelf装饰器关联真正的元数据类。`,
+    [DiagnoseCode.CO10020]: `有一个占位装饰器没有使用metadataFor关联具体的元数据类，如果不使用的话，直接删除这个装饰器。`,
+    [DiagnoseCode.CO10021]: `%s 类存在一个占位装饰器，但是没有使用metadataFor装饰器关联真正的元数据类。`,
     [DiagnoseCode.CO10022]: `元数据类 %s 只能有 KindClass 类型的装饰器，字段 %s 上的装饰器是无效的，请删除。`,
     [DiagnoseCode.CO10023]: `元数据类 %s 只能有 KindClass 类型的装饰器，方法 %s 上的装饰器是无效的，请删除。`,
     [DiagnoseCode.CO10024]: `元数据类 %s 存在多个组件装饰器 %s，一个元数据类最多只能有一个组件装饰器。`,

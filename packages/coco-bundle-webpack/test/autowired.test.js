@@ -1,4 +1,4 @@
-const runTest = require('./_helper').runTest
+const runTest = require('./_helper').runTest;
 
 describe('@autowired装饰器参数', () => {
     it('支持把字段类型添加为装饰器参数', async () => {
@@ -25,8 +25,8 @@ class Btn {
 export default Btn;
         `;
         await runTest(sourceCode, (outputCode) => {
-            expect(outputCode).toContain('autowired(Api)');
-        })
+            expect(outputCode).toContain('metadataClass: autowired.$$metadataClass');
+            expect(outputCode).toContain('metadataParam: Api');
+        });
     });
-
-})
+});

@@ -20,7 +20,7 @@ describe('@constructorInject装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@constructorInject([Service])`);
+        expect(output).toContain(`metadataClass: constructorInject.$$metadataClass, metadataParam: [Service]`);
         expect(output).toContain(`import { constructorInject } from "@cocojs/mvc"`);
     });
 
@@ -43,7 +43,7 @@ describe('@constructorInject装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@constructorInject([A])`);
+        expect(output).toContain(`metadataClass: constructorInject.$$metadataClass, metadataParam: [A]`);
         expect(output).toContain(`import { constructorInject } from "@cocojs/mvc"`);
     });
 
@@ -67,7 +67,7 @@ describe('@constructorInject装饰器', () => {
         });
 
         const output = Object.values(result).join('\n');
-        expect(output).toContain(`@constructorInject()`);
+        expect(output).toContain(`metadataClass: constructorInject.$$metadataClass, metadataParam: undefined`);
         expect(output).not.toContain(`import { constructorInject } from "@cocojs/mvc"`);
     });
 });

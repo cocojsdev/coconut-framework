@@ -154,7 +154,6 @@ describe('ReactDOMComponent', () => {
         application.start();
         ReactTestUtils.renderIntoDocument(<SwitcherParent />, cocoMvc);
         expect(_testJournal).toEqual([
-            'SwitcherParent:getInitialState', // todo 因为组件会初始化实例化一次，react库中是没有这行的
             'SwitcherParent:getInitialState',
             'SwitcherParent:onDOMReady',
             'Child:onDOMReady',

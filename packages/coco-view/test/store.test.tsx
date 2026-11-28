@@ -112,15 +112,9 @@ describe('@store装饰器', () => {
 
         application.start();
         const container = document.createElement('div');
-        cocoMvc.renderIntoContainer(
-            <Detail />,
-            container
-        );
-        cocoMvc.renderIntoContainer(
-            <Detail />,
-            container
-        );
-    })
+        cocoMvc.renderIntoContainer(<Detail />, container);
+        cocoMvc.renderIntoContainer(<Detail />, container);
+    });
 
     it('注入的store都是同一个对象的引用', () => {
         @store()
@@ -228,7 +222,15 @@ describe('@store装饰器', () => {
             userInfo: UserInfo;
 
             render() {
-                return <button onClick={() => {this.userInfo.name = '李四';}}>input:{this.userInfo.name}</button>;
+                return (
+                    <button
+                        onClick={() => {
+                            this.userInfo.name = '李四';
+                        }}
+                    >
+                        input:{this.userInfo.name}
+                    </button>
+                );
             }
         }
 
@@ -315,7 +317,7 @@ describe('@store装饰器', () => {
         input.click();
         expect(getByText(input, 'input:李四')).toBeTruthy(); // 只有第一次更新是成功的
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-            'CO10029：更新 UserInfo 组件的 name 字段需要通过视图组件的属性更新，不能独立使用store更新或多次更新',
+            'CO10029：更新 UserInfo 组件的 name 字段需要通过视图组件的属性更新，不能独立使用store更新或多次更新'
         );
     });
 });

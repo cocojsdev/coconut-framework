@@ -1,7 +1,7 @@
 export * from './index.ts';
 import { MetadataRepository } from './metadata/index.ts';
 import Metadata, { instantiateMetadata } from './metadata/instantiate-one-metadata.ts';
-import { createDecoratorExpFactory } from './create-decorator-exp';
+import { createDecoratorExpFactory, initDecoratorParamModule } from './create-decorator-exp';
 import type Application from './application/application.ts';
 import { isEqual } from 'lodash-es';
 
@@ -31,4 +31,10 @@ function checkClassMetadataAsExpected(
     return isEqual(classMetadataList, expectedMetadataList);
 }
 
-export { MetadataRepository, checkClassMetadataAsExpected, createDecoratorExpFactory, instantiateMetadata };
+export {
+    MetadataRepository,
+    checkClassMetadataAsExpected,
+    createDecoratorExpFactory,
+    initDecoratorParamModule,
+    instantiateMetadata,
+};

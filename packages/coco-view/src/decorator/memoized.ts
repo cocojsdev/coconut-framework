@@ -16,7 +16,11 @@ function isArrowFunction(v: Function): boolean {
 }
 
 export default createDecoratorExp(Memoized, {
-    componentPostConstruct: function (metadata: Memoized, application: Application, target?: { name: string, kind: Kind}) {
+    componentPostConstruct: function (
+        metadata: Memoized,
+        application: Application,
+        target?: { name: string; kind: Kind }
+    ) {
         const { name, kind } = target;
         if (kind === KindMethod) {
             const fn = this[name];
@@ -37,15 +41,15 @@ export default createDecoratorExp(Memoized, {
             const descriptor = Object.getOwnPropertyDescriptor(this.constructor.prototype, name);
             const getter = descriptor?.get;
             if (typeof getter !== 'function') {
-                console.error("不应该拿不到getter函数");
+                console.error('不应该拿不到getter函数');
                 return;
             }
             const subscriber = new Subscriber(getter.bind(this));
             const memoizedGetter = subscriber.memoizedFn;
             Object.defineProperty(this, name, {
                 ...descriptor,
-                get: memoizedGetter
-            })
+                get: memoizedGetter,
+            });
         } else {
             // 理论上不会走到这里
         }

@@ -30,4 +30,4 @@ function compileOneFile(
     };
 }
 
-export { commonCompilerOptions, compileOneFile }
+export { commonCompilerOptions, compileOneFile };

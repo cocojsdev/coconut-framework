@@ -1,10 +1,10 @@
-describe('@flow装饰器', () => {
+describe('@service装饰器', () => {
     let cocoMvc;
     let Application;
     let application;
     let component;
-    let Flow;
-    let flow;
+    let Service;
+    let service;
     let consoleErrorSpy;
     beforeEach(async () => {
         consoleErrorSpy = jest.spyOn(console, 'error');
@@ -12,9 +12,9 @@ describe('@flow装饰器', () => {
         jest.resetModules();
         cocoMvc = await import('@cocojs/mvc');
         Application = cocoMvc.Application;
-        Flow = cocoMvc.Flow;
+        Service = cocoMvc.Service;
         component = cocoMvc.component;
-        flow = cocoMvc.flow;
+        service = cocoMvc.service;
         application = new Application();
         cocoMvc.registerMvcApi(application);
     });
@@ -26,16 +26,16 @@ describe('@flow装饰器', () => {
         consoleErrorSpy.mockRestore();
     });
 
-    test('支持通过id获取Effect类', () => {
+    test('支持通过id获取Service类', () => {
         application.start();
-        const cls = application.getMetaClassById('Flow');
-        expect(cls).toBe(Flow);
+        const cls = application.getMetaClassById('Service');
+        expect(cls).toBe(Service);
     });
 
-    test('@flow装饰器不能装饰在字段上', () => {
+    test('@service装饰器不能装饰在字段上', () => {
         @component()
         class Button {
-            @flow('field')
+            @service('field')
             field: string;
         }
 
@@ -44,15 +44,15 @@ describe('@flow装饰器', () => {
             'CO10005：%s 类 %s 字段上field装饰器 %s 只能用于装饰%s',
             'Button',
             'field',
-            '@flow',
+            '@service',
             'class'
         );
     });
 
-    test('@flow装饰器不能装饰在method上', () => {
+    test('@service装饰器不能装饰在method上', () => {
         @component()
         class Button {
-            @flow('field')
+            @service('field')
             getName() {}
         }
 
@@ -61,7 +61,7 @@ describe('@flow装饰器', () => {
             'CO10006：%s 类 %s 方法上method装饰器 %s 只能用于装饰%s',
             'Button',
             'getName',
-            '@flow',
+            '@service',
             'class'
         );
     });

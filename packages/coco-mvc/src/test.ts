@@ -4,6 +4,7 @@ export {
     MetadataRepository,
     checkClassMetadataAsExpected,
     createDecoratorExpFactory,
+    initDecoratorParamModule,
     instantiateMetadata,
 } from 'coco-ioc-container';
 export { TestWebRender, RenderMeta, render } from 'coco-render';

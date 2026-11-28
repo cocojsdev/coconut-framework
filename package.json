@@ -25,7 +25,6 @@
     "author": "jiangchenguang",
     "license": "MIT",
     "devDependencies": {
-        "@babel/plugin-proposal-decorators": "^7.24.1",
         "@babel/plugin-transform-react-jsx": "^7.23.4",
         "@babel/preset-env": "^7.25.3",
         "@changesets/cli": "^2.29.7",
@@ -51,13 +50,8 @@
         "tslib": "^2.6.3",
         "typescript": "5.3.3"
     },
-    "pnpm": {
-        "overrides": {
-            "cross-spawn": "^7.0.5"
-        }
-    },
     "lint-staged": {
         "**/*": "prettier --write --ignore-unknown"
     },
-    "packageManager": "pnpm@10.20.0"
+    "packageManager": "pnpm@12.18.0"
 }

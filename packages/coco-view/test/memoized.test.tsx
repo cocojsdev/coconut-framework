@@ -50,7 +50,7 @@ describe('@memoized装饰器', () => {
         application.start();
         application.getComponent(Button);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-            'CO10028：Button 类 onClick 字段上memoized装饰器，但 onClick 的值必须是函数，不能是 string',
+            'CO10028：Button 类 onClick 字段上memoized装饰器，但 onClick 的值必须是函数，不能是 string'
         );
     });
 
@@ -216,7 +216,7 @@ describe('@memoized和props的联动功能', () => {
             props: { count: number };
 
             @memoized()
-            score = function(){
+            score = function () {
                 memoizedFn();
                 return `${this.props.count}`;
             };
@@ -267,10 +267,10 @@ describe('@memoized和props的联动功能', () => {
             props: { count: number };
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.props.count}`;
-            };
+            }
 
             @reactive()
             name = '张三';
@@ -425,7 +425,7 @@ describe('@memoized和props的联动功能', () => {
             props: { user: { count: number } };
 
             @memoized()
-            score = function() {
+            score = function () {
                 memoizedFn();
                 return `${this.props.user.count}`;
             };
@@ -477,10 +477,10 @@ describe('@memoized和props的联动功能', () => {
             props: { user: { count: number } };
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.props.user.count}`;
-            };
+            }
 
             @reactive()
             name = '张三';
@@ -653,7 +653,7 @@ describe('@memoized和props的联动功能', () => {
             props: { count: number };
 
             @memoized()
-            score = function() {
+            score = function () {
                 memoizedFn1();
                 return `${this.props.count}`;
             };
@@ -716,16 +716,16 @@ describe('@memoized和props的联动功能', () => {
             props: { count: number };
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn1();
                 return `${this.props.count}`;
-            };
+            }
 
             @memoized()
-            get scoreLabel () {
+            get scoreLabel() {
                 memoizedFn2();
                 return `${this.score}分`;
-            };
+            }
 
             @reactive()
             name = '张三';
@@ -979,10 +979,10 @@ describe('@memoized和props的联动功能', () => {
             };
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.props.count}`;
-            };
+            }
 
             @reactive()
             name = '张三';
@@ -1193,7 +1193,7 @@ describe('@memoized和props的联动功能', () => {
             };
 
             @memoized()
-            score = function (){
+            score = function () {
                 memoizedFn();
                 return `${this.props.count}`;
             };
@@ -1266,10 +1266,10 @@ describe('@memoized和props的联动功能', () => {
             };
 
             @memoized()
-            get score () {
+            get score() {
                 memoizedFn();
                 return `${this.props.count}`;
-            };
+            }
 
             render() {
                 return (

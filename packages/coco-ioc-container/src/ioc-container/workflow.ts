@@ -48,11 +48,7 @@ function doBuildIocComponentDefinition(
                         Scope
                     ) as Scope[];
                     // TODO: 添加校验是否有@id装饰器；
-                    const idMetas: Id[] = metadataRepository.listMethodKindMetadata(
-                        beDecoratedCls,
-                        method,
-                        Id
-                    ) as Id[];
+                    const idMetas: Id[] = metadataRepository.listMethodKindMetadata(beDecoratedCls, method, Id) as Id[];
                     iocComponentDefinition.addDefinition(
                         componentMetas[0].value,
                         idMetas[0].value,
