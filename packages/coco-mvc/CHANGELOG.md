@@ -1,5 +1,11 @@
 # @cocojs/mvc
 
+## 0.1.0-beta.15
+
+### Patch Changes
+
+-   07f88a1: 使用aot模式
+
 ## 0.1.0-beta.14
 
 ### Patch Changes
