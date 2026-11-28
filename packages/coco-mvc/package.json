@@ -29,10 +29,10 @@
         "registry": "https://registry.npmjs.org/",
         "access": "public"
     },
-    "homepage": "https://github.com/cocojs-org/coconut-framework",
+    "homepage": "https://github.com/cocojsdev/coconut-framework",
     "repository": {
         "type": "git",
-        "url": "https://github.com/cocojs-org/coconut-framework.git"
+        "url": "https://github.com/cocojsdev/coconut-framework.git"
     },
     "license": "MIT"
 }
