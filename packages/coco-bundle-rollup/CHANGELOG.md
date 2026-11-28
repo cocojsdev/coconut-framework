@@ -1,5 +1,13 @@
 # @cocojs/bundle-rollup
 
+## 0.0.1-beta.13
+
+### Patch Changes
+
+-   3b6de1c: 使用aot模式
+-   Updated dependencies [3b6de1c]
+    -   @cocojs/compiler@0.1.0-beta.202601082204
+
 ## 0.0.1-beta.12
 
 ### Patch Changes

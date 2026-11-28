@@ -1,5 +1,11 @@
 # @cocojs/compiler
 
+## 0.1.0-beta.202601082204
+
+### Patch Changes
+
+-   3b6de1c: 使用aot模式
+
 ## 0.1.0-beta.202601082203
 
 ### Patch Changes

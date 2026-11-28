@@ -1,5 +1,13 @@
 # @cocojs/cli
 
+## 0.1.0-beta.27
+
+### Patch Changes
+
+-   Updated dependencies [3b6de1c]
+    -   @cocojs/bundle-webpack@0.0.1-beta.11
+    -   @cocojs/bundle-rollup@0.0.1-beta.13
+
 ## 0.1.0-beta.26
 
 ### Patch Changes
